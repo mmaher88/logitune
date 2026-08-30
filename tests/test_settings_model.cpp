@@ -92,6 +92,31 @@ TEST_F(SettingsModelTest, LogFilePathReturnsNonEmpty) {
     SUCCEED();
 }
 
+TEST_F(SettingsModelTest, LanguageDefaultsToSystem) {
+    SettingsModel model;
+    EXPECT_EQ(model.language(), QStringLiteral("system"));
+}
+
+TEST_F(SettingsModelTest, LanguagePersistsAndEmitsOnce) {
+    SettingsModel model;
+    int signalCount = 0;
+    QObject::connect(&model, &SettingsModel::languageChanged,
+                     [&signalCount]() { ++signalCount; });
+
+    model.setLanguage(QStringLiteral("ru"));
+    EXPECT_EQ(model.language(), QStringLiteral("ru"));
+    EXPECT_EQ(signalCount, 1);
+
+    model.setLanguage(QStringLiteral("ru"));
+    EXPECT_EQ(signalCount, 1);
+}
+
+TEST_F(SettingsModelTest, UnsupportedLanguageIsIgnored) {
+    SettingsModel model;
+    model.setLanguage(QStringLiteral("unsupported"));
+    EXPECT_EQ(model.language(), QStringLiteral("system"));
+}
+
 
 // --- debug-build gating for the test-crash affordance ----------------------
 //

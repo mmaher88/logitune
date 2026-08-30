@@ -24,9 +24,9 @@ Item {
             id: greeting
             text: {
                 var hour = new Date().getHours();
-                if (hour >= 5 && hour < 12) return "Good Morning";
-                if (hour >= 12 && hour < 17) return "Good Afternoon";
-                return "Good Evening";
+                if (hour >= 5 && hour < 12) return qsTr("Good Morning");
+                if (hour >= 12 && hour < 17) return qsTr("Good Afternoon");
+                return qsTr("Good Evening");
             }
             font.pixelSize: Math.max(24, Math.min(36, root.width * 0.01 + root.height * 0.028))
             font.bold: true
@@ -38,7 +38,7 @@ Item {
 
         Text {
             id: settingsGear
-            text: "\u2699"
+            text: qsTr("\u2699")
             font.pixelSize: 20
             color: settingsHover.hovered ? Theme.accent : "#999999"
 
@@ -179,7 +179,7 @@ Item {
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: "CONNECT YOUR DEVICE(S)"
+                text: qsTr("CONNECT YOUR DEVICE(S)")
                 font.pixelSize: 14
                 font.letterSpacing: 1.5
                 font.bold: true
@@ -188,7 +188,7 @@ Item {
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: "Connect a Logitech device to get started"
+                text: qsTr("Connect a Logitech device to get started")
                 font.pixelSize: 13
                 color: "#BBBBBB"
             }
@@ -244,7 +244,7 @@ Item {
 
             Text {
                 anchors { top: parent.top; right: parent.right; margins: 8 }
-                text: "\u2715"
+                text: qsTr("\u2715")
                 font.pixelSize: 14
                 color: Theme.textSecondary
                 MouseArea {

@@ -85,7 +85,7 @@ Item {
 
                     Text {
                         anchors.centerIn: parent
-                        text: "\uD83D\uDDBC"
+                        text: qsTr("\uD83D\uDDBC")
                         font.pixelSize: 16
                         color: Theme.text
                     }
@@ -97,7 +97,7 @@ Item {
                         onClicked: backImageDialog.open()
                         hoverEnabled: true
                         ToolTip.visible: replaceBackHover.hovered
-                        ToolTip.text: "Replace image"
+                        ToolTip.text: qsTr("Replace image")
                         ToolTip.delay: 500
                     }
                 }
@@ -210,13 +210,13 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
 
                 Text {
-                    text: "Easy-Switch"
+                    text: qsTr("Easy-Switch")
                     font { pixelSize: 22; bold: true }
                     color: Theme.text
                     anchors.horizontalCenter: parent.horizontalCenter
                 }
                 Text {
-                    text: "Connected via " + DeviceModel.connectionType
+                    text: qsTr("Connected via %1").arg(DeviceModel.connectionType)
                     font.pixelSize: 13
                     color: Theme.accent
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -238,7 +238,7 @@ Item {
                         readonly property var slotData: DeviceModel.easySwitchSlotPositions[index] || ({})
                         readonly property string slotLabel: (slotData.label && slotData.label.length > 0)
                             ? slotData.label
-                            : (isActive ? DeviceModel.connectionType : "Available")
+                            : (isActive ? DeviceModel.connectionType : qsTr("Available"))
 
                         width: parent.width
                         height: 56
@@ -281,7 +281,7 @@ Item {
                                     onCommit: function(v) { EditorModel.updateText("slotLabel", index, v) }
                                 }
                                 Text {
-                                    text: isActive ? "Connected" : ""
+                                    text: isActive ? qsTr("Connected") : ""
                                     font.pixelSize: 11
                                     color: Theme.accent
                                 }
@@ -300,7 +300,7 @@ Item {
             }
 
             Text {
-                text: "Press the Easy-Switch button on your mouse to change channels"
+                text: qsTr("Press the Easy-Switch button on your mouse to change channels")
                 font.pixelSize: 11
                 color: Theme.textSecondary
                 anchors.horizontalCenter: parent.horizontalCenter

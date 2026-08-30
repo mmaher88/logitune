@@ -206,7 +206,7 @@ Item {
                 EditableText {
                     id: nameLabel
                     width: 156; height: 18
-                    text: root.buttonName
+                    text: qsTranslate("DeviceControls", root.buttonName)
                     pixelSize: 14
                     fontWeight: Font.DemiBold
                     textColor: root.selected ? Theme.activeTabText
@@ -225,7 +225,7 @@ Item {
 
                 // Action name (secondary)
                 Text {
-                    text: root.actionName
+                    text: qsTranslate("ActionModel", root.actionName)
                     font.pixelSize: 12
                     color: root.selected ? Qt.rgba(1,1,1,0.85)
                         : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.65)

@@ -1,4 +1,6 @@
 #include "ActionModel.h"
+#include <QCoreApplication>
+
 
 namespace logitune {
 
@@ -8,50 +10,50 @@ ActionModel::ActionModel(QObject *parent)
     //                name                   description                                  actionType         payload                 category
     m_actions = {
         // Device
-        { "DPI cycle",             "Step through the device's DPI preset list",  "dpi-cycle",         "",                  "Device" },
-        { "Gestures",              "Trigger gesture recognition",                "gesture-trigger",   "",                  "Device" },
-        { "Action ring",           "Open the circular action overlay",            "radial-menu",       "",                  "Device" },
-        { "Shift wheel mode",      "Toggle scroll wheel ratchet/freespin",       "smartshift-toggle", "",                  "Device" },
+        { QT_TRANSLATE_NOOP("ActionModel", "DPI cycle"),             QT_TRANSLATE_NOOP("ActionModel", "Step through the device's DPI preset list"),  "dpi-cycle",         "",                  QT_TRANSLATE_NOOP("ActionModel", "Device") },
+        { QT_TRANSLATE_NOOP("ActionModel", "Gestures"), QT_TRANSLATE_NOOP("ActionModel", "Trigger gesture recognition"), "gesture-trigger", "", QT_TRANSLATE_NOOP("ActionModel", "Device") },
+        { QT_TRANSLATE_NOOP("ActionModel", "Action ring"), QT_TRANSLATE_NOOP("ActionModel", "Open the circular action overlay"), "radial-menu", "", "Device" },
+        { QT_TRANSLATE_NOOP("ActionModel", "Shift wheel mode"), QT_TRANSLATE_NOOP("ActionModel", "Toggle scroll wheel ratchet/freespin"), "smartshift-toggle", "", QT_TRANSLATE_NOOP("ActionModel", "Device") },
 
         // Edit
-        { "Copy",                  "Copy selected content to clipboard",         "keystroke",         "Ctrl+C",            "Edit" },
-        { "Cut",                   "Cut selected content to clipboard",          "keystroke",         "Ctrl+X",            "Edit" },
-        { "Paste",                 "Paste clipboard content",                    "keystroke",         "Ctrl+V",            "Edit" },
-        { "Redo",                  "Redo last undone action",                    "keystroke",         "Ctrl+Shift+Z",      "Edit" },
-        { "Undo",                  "Undo the last action",                       "keystroke",         "Ctrl+Z",            "Edit" },
+        { QT_TRANSLATE_NOOP("ActionModel", "Copy"), QT_TRANSLATE_NOOP("ActionModel", "Copy selected content to clipboard"), "keystroke", "Ctrl+C", QT_TRANSLATE_NOOP("ActionModel", "Edit") },
+        { QT_TRANSLATE_NOOP("ActionModel", "Cut"), QT_TRANSLATE_NOOP("ActionModel", "Cut selected content to clipboard"), "keystroke", "Ctrl+X", QT_TRANSLATE_NOOP("ActionModel", "Edit") },
+        { QT_TRANSLATE_NOOP("ActionModel", "Paste"), QT_TRANSLATE_NOOP("ActionModel", "Paste clipboard content"), "keystroke", "Ctrl+V", QT_TRANSLATE_NOOP("ActionModel", "Edit") },
+        { QT_TRANSLATE_NOOP("ActionModel", "Redo"), QT_TRANSLATE_NOOP("ActionModel", "Redo last undone action"), "keystroke", "Ctrl+Shift+Z", QT_TRANSLATE_NOOP("ActionModel", "Edit") },
+        { QT_TRANSLATE_NOOP("ActionModel", "Undo"), QT_TRANSLATE_NOOP("ActionModel", "Undo the last action"), "keystroke", "Ctrl+Z", QT_TRANSLATE_NOOP("ActionModel", "Edit") },
 
         // Media
-        { "Mute",                  "Toggle audio mute",                          "keystroke",         "Mute",              "Media" },
-        { "Next track",            "Skip to next media track",                   "keystroke",         "Next",              "Media" },
-        { "Play/Pause",            "Play or pause media",                        "keystroke",         "Play",              "Media" },
-        { "Previous track",        "Go to previous media track",                 "keystroke",         "Previous",          "Media" },
-        { "Stop",                  "Stop media playback",                        "keystroke",         "Stop",              "Media" },
-        { "Volume down",           "Decrease system volume",                     "keystroke",         "VolumeDown",        "Media" },
-        { "Volume up",             "Increase system volume",                     "keystroke",         "VolumeUp",          "Media" },
+        { QT_TRANSLATE_NOOP("ActionModel", "Mute"), QT_TRANSLATE_NOOP("ActionModel", "Toggle audio mute"), "keystroke", "Mute", QT_TRANSLATE_NOOP("ActionModel", "Media") },
+        { QT_TRANSLATE_NOOP("ActionModel", "Next track"), QT_TRANSLATE_NOOP("ActionModel", "Skip to next media track"), "keystroke", "Next", QT_TRANSLATE_NOOP("ActionModel", "Media") },
+        { QT_TRANSLATE_NOOP("ActionModel", "Play/Pause"), QT_TRANSLATE_NOOP("ActionModel", "Play or pause media"), "keystroke", "Play", QT_TRANSLATE_NOOP("ActionModel", "Media") },
+        { QT_TRANSLATE_NOOP("ActionModel", "Previous track"), QT_TRANSLATE_NOOP("ActionModel", "Go to previous media track"), "keystroke", "Previous", QT_TRANSLATE_NOOP("ActionModel", "Media") },
+        { QT_TRANSLATE_NOOP("ActionModel", "Stop"), QT_TRANSLATE_NOOP("ActionModel", "Stop media playback"), "keystroke", "Stop", QT_TRANSLATE_NOOP("ActionModel", "Media") },
+        { QT_TRANSLATE_NOOP("ActionModel", "Volume down"), QT_TRANSLATE_NOOP("ActionModel", "Decrease system volume"), "keystroke", "VolumeDown", QT_TRANSLATE_NOOP("ActionModel", "Media") },
+        { QT_TRANSLATE_NOOP("ActionModel", "Volume up"), QT_TRANSLATE_NOOP("ActionModel", "Increase system volume"), "keystroke", "VolumeUp", QT_TRANSLATE_NOOP("ActionModel", "Media") },
 
         // Navigation
-        { "Back",                  "Navigate backward in browser/file manager",  "keystroke",         "Alt+Left",          "Navigation" },
-        { "Forward",               "Navigate forward in browser/file manager",   "keystroke",         "Alt+Right",         "Navigation" },
+        { QT_TRANSLATE_NOOP("ActionModel", "Back"), QT_TRANSLATE_NOOP("ActionModel", "Navigate backward in browser/file manager"), "keystroke", "Alt+Left", QT_TRANSLATE_NOOP("ActionModel", "Navigation") },
+        { QT_TRANSLATE_NOOP("ActionModel", "Forward"), QT_TRANSLATE_NOOP("ActionModel", "Navigate forward in browser/file manager"), "keystroke", "Alt+Right", QT_TRANSLATE_NOOP("ActionModel", "Navigation") },
 
         // Other
-        { "Do nothing",            "Button is disabled",                         "none",              "",                  "Other" },
-        { "Keyboard shortcut",     "Send a custom key combination",              "keystroke",         "",                  "Other" },
-        { "Middle click",          "Emulate middle mouse button click",          "default",           "",                  "Other" },
+        { QT_TRANSLATE_NOOP("ActionModel", "Do nothing"), QT_TRANSLATE_NOOP("ActionModel", "Button is disabled"), "none", "", QT_TRANSLATE_NOOP("ActionModel", "Other") },
+        { QT_TRANSLATE_NOOP("ActionModel", "Keyboard shortcut"), QT_TRANSLATE_NOOP("ActionModel", "Send a custom key combination"), "keystroke", "", QT_TRANSLATE_NOOP("ActionModel", "Other") },
+        { QT_TRANSLATE_NOOP("ActionModel", "Middle click"), QT_TRANSLATE_NOOP("ActionModel", "Emulate middle mouse button click"), "default", "", QT_TRANSLATE_NOOP("ActionModel", "Other") },
 
         // System
-        { "Brightness down",       "Decrease display brightness",                "keystroke",         "BrightnessDown",    "System" },
-        { "Brightness up",         "Increase display brightness",                "keystroke",         "BrightnessUp",      "System" },
-        { "Calculator",            "Open the system calculator",                 "preset",            "calculator",        "System" },
-        { "Screenshot",            "Capture a screenshot",                       "preset",            "screenshot",        "System" },
+        { QT_TRANSLATE_NOOP("ActionModel", "Brightness down"), QT_TRANSLATE_NOOP("ActionModel", "Decrease display brightness"), "keystroke", "BrightnessDown", QT_TRANSLATE_NOOP("ActionModel", "System") },
+        { QT_TRANSLATE_NOOP("ActionModel", "Brightness up"), QT_TRANSLATE_NOOP("ActionModel", "Increase display brightness"), "keystroke", "BrightnessUp", QT_TRANSLATE_NOOP("ActionModel", "System") },
+        { QT_TRANSLATE_NOOP("ActionModel", "Calculator"), QT_TRANSLATE_NOOP("ActionModel", "Open the system calculator"), "preset", "calculator", QT_TRANSLATE_NOOP("ActionModel", "System") },
+        { QT_TRANSLATE_NOOP("ActionModel", "Screenshot"), QT_TRANSLATE_NOOP("ActionModel", "Capture a screenshot"), "preset", "screenshot", QT_TRANSLATE_NOOP("ActionModel", "System") },
 
         // Window
-        { "Close window",          "Close the active window",                    "preset",            "close-window",      "Window" },
+        { QT_TRANSLATE_NOOP("ActionModel", "Close window"), QT_TRANSLATE_NOOP("ActionModel", "Close the active window"), "preset", "close-window", QT_TRANSLATE_NOOP("ActionModel", "Window") },
 
         // Workspace
-        { "Show desktop",          "Minimize all windows to show desktop",       "preset",            "show-desktop",         "Workspace" },
-        { "Switch desktop left",   "Switch to the virtual desktop on the left",  "preset",            "switch-desktop-left",  "Workspace" },
-        { "Switch desktop right",  "Switch to the virtual desktop on the right", "preset",            "switch-desktop-right", "Workspace" },
-        { "Task switcher",         "Open the window/task switcher",              "preset",            "task-switcher",        "Workspace" },
+        { QT_TRANSLATE_NOOP("ActionModel", "Show desktop"), QT_TRANSLATE_NOOP("ActionModel", "Minimize all windows to show desktop"), "preset", "show-desktop", QT_TRANSLATE_NOOP("ActionModel", "Workspace") },
+        { QT_TRANSLATE_NOOP("ActionModel", "Switch desktop left"), QT_TRANSLATE_NOOP("ActionModel", "Switch to the virtual desktop on the left"), "preset", "switch-desktop-left", QT_TRANSLATE_NOOP("ActionModel", "Workspace") },
+        { QT_TRANSLATE_NOOP("ActionModel", "Switch desktop right"), QT_TRANSLATE_NOOP("ActionModel", "Switch to the virtual desktop on the right"), "preset", "switch-desktop-right", QT_TRANSLATE_NOOP("ActionModel", "Workspace") },
+        { QT_TRANSLATE_NOOP("ActionModel", "Task switcher"), QT_TRANSLATE_NOOP("ActionModel", "Open the window/task switcher"), "preset", "task-switcher", QT_TRANSLATE_NOOP("ActionModel", "Workspace") },
     };
 }
 

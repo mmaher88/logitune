@@ -20,14 +20,14 @@ Rectangle {
 
     readonly property var navItems: {
         var items = [
-            { name: "buttons",     label: "BUTTONS",         icon: "\uD83D\uDDB1", enabled: true  },
-            { name: "pointscroll", label: "POINT & SCROLL",  icon: "\u25CE",       enabled: true  }
+            { name: "buttons",     label: qsTr("BUTTONS"),        icon: "\uD83D\uDDB1", enabled: true  },
+            { name: "pointscroll", label: qsTr("POINT & SCROLL"), icon: "\u25CE",       enabled: true  }
         ];
         if (easySwitchSupported)
-            items.push({ name: "easyswitch", label: "EASY-SWITCH", icon: "\u21C4", enabled: true });
+            items.push({ name: "easyswitch", label: qsTr("EASY-SWITCH"), icon: "\u21C4", enabled: true });
         if (DeviceModel.hapticsSupported || DeviceModel.panelForceSupported)
-            items.push({ name: "haptics", label: "HAPTICS", icon: "\u2248", enabled: true });
-        items.push({ name: "settings", label: "SETTINGS", icon: "\u2261", enabled: true });
+            items.push({ name: "haptics", label: qsTr("HAPTICS"), icon: "\u2248", enabled: true });
+        items.push({ name: "settings", label: qsTr("SETTINGS"), icon: "\u2261", enabled: true });
         return items;
     }
 
@@ -65,15 +65,25 @@ Rectangle {
             color: Theme.border
         }
 
-        // Nav items
-        Repeater {
-            model: sideNav.navItems
+        // Keep the navigation group vertically centered between the device
+        // header and the battery chip.
+        Item {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
 
-            delegate: Item {
-                Layout.fillWidth: true
-                Layout.topMargin: index > 0 ? 17 : 0    // 17px vertical margin between tabs
-                height: 40
-                opacity: modelData.enabled ? 1.0 : 0.4
+            Column {
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width
+                spacing: 17
+
+                Repeater {
+                    model: sideNav.navItems
+
+                    delegate: Item {
+                        objectName: "navItem-" + modelData.name
+                        width: parent.width
+                        height: 40
+                        opacity: modelData.enabled ? 1.0 : 0.4
 
                 Rectangle {
                     id: pill
@@ -120,37 +130,41 @@ Rectangle {
 
                         Text {
                             text: modelData.label
-                            font.pixelSize: 13
+                            font.pixelSize: modelData.name === "pointscroll" ? 11 : 13
                             font.letterSpacing: 0.6
                             font.bold: true
+                            wrapMode: Text.WordWrap
+                            maximumLineCount: 2
+                            lineHeight: 0.9
+                            verticalAlignment: Text.AlignVCenter
                             color: pill.isActive ? Theme.activeTabText
                                  : pill.isHovered ? Theme.text
                                  : Theme.dark ? "#888888" : "#555555"
                             // Strikethrough when disabled
                             font.strikeout: !modelData.enabled
                             Layout.fillWidth: true
+                            Layout.fillHeight: true
 
                             Behavior on color { ColorAnimation { duration: 200 } }
                         }
                     }
                 }
 
-                HoverHandler { id: itemHover }
+                        HoverHandler { id: itemHover }
 
-                MouseArea {
-                    anchors.fill: parent
-                    enabled: modelData.enabled
-                    cursorShape: modelData.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                    onClicked: {
-                        sideNav.currentPage = modelData.name
-                        sideNav.pageSelected(modelData.name)
+                        MouseArea {
+                            anchors.fill: parent
+                            enabled: modelData.enabled
+                            cursorShape: modelData.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                            onClicked: {
+                                sideNav.currentPage = modelData.name
+                                sideNav.pageSelected(modelData.name)
+                            }
+                        }
                     }
                 }
             }
         }
-
-        // Bottom fill
-        Item { Layout.fillHeight: true }
 
         // Battery chip at bottom of sidebar (Options+ style)
         BatteryChip {

@@ -61,7 +61,7 @@ Item {
 
                     Text {
                         anchors.centerIn: parent
-                        text: "\u2190"
+                        text: qsTr("\u2190")
                         font.pixelSize: 22
                         color: backHover.hovered ? Theme.accent : "#444444"
                         Behavior on color { ColorAnimation { duration: 120 } }

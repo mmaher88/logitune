@@ -101,7 +101,7 @@ Rectangle {
         }
         Text {
             visible: root.visible && EditorModel.hasUnsavedChanges
-            text: "Unsaved"
+            text: qsTr("Unsaved")
             font.pixelSize: 10
             color: Theme.accent
         }

@@ -12,9 +12,9 @@ TrayManager::TrayManager(DeviceModel *dm, QObject *parent)
     m_trayIcon.setIcon(QIcon(":/Logitune/qml/assets/logitune-tray.svg"));
 
     // Skeleton: Show / separator / (device sections inserted here) / Quit
-    m_showAction = m_menu.addAction(QStringLiteral("Show Logitune"));
+    m_showAction = m_menu.addAction(tr("Show Logitune"));
     m_menu.addSeparator();
-    m_quitAction = m_menu.addAction(QStringLiteral("Quit"));
+    m_quitAction = m_menu.addAction(tr("Quit"));
     m_trayIcon.setContextMenu(&m_menu);
 
     connect(m_showAction, &QAction::triggered, this,
@@ -79,7 +79,7 @@ void TrayManager::rebuildEntries()
         DeviceEntry entry;
         entry.header = new QAction(d->deviceName(), &m_menu);
         entry.header->setEnabled(false);
-        entry.battery = new QAction(QStringLiteral("    Battery: ---%"), &m_menu);
+        entry.battery = new QAction(tr("    Battery: ---%"), &m_menu);
         entry.battery->setEnabled(false);
         entry.separator = new QAction(&m_menu);
         entry.separator->setSeparator(true);
@@ -114,7 +114,7 @@ void TrayManager::refreshEntry(PhysicalDevice *device)
     // Leading spaces indent the battery row under its device header so the
     // menu has a visible parent/child hierarchy. QAction renders text
     // verbatim, so this is the simplest portable indent.
-    QString text = QStringLiteral("    Battery: %1%").arg(level);
+    QString text = tr("    Battery: %1%").arg(level);
     if (charging)
         text.append(QStringLiteral(" \u26A1"));  // U+26A1 HIGH VOLTAGE SIGN
     it.value().battery->setText(text);

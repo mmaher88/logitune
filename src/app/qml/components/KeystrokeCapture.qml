@@ -38,9 +38,9 @@ Item {
                 rightMargin: 8
             }
             text: {
-                if (field.capturing) return "Press key combination..."
+                if (field.capturing) return qsTr("Press key combination...")
                 if (root.keystroke.length > 0) return root.keystroke
-                return "Click to assign"
+                return qsTr("Click to assign")
             }
             color: (field.capturing || root.keystroke.length === 0) ? "#AAAAAA" : Theme.text
             font.pixelSize: 13
@@ -55,7 +55,7 @@ Item {
                 right: parent.right
                 rightMargin: 10
             }
-            text: "\u00D7"
+            text: qsTr("\u00D7")
             font.pixelSize: 16
             color: clearHover.hovered ? Theme.text : "#AAAAAA"
             visible: root.keystroke.length > 0 && !field.capturing

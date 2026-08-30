@@ -73,7 +73,7 @@ Item {
 
                             Text {
                                 id: chipLabel
-                                text: model.name
+                                text: model.wmClass === "default" ? qsTr("Standard") : model.name
                                 font.pixelSize: 12
                                 font.bold: model.isActive
                                 color: model.isActive ? Theme.activeTabText : Theme.text
@@ -180,7 +180,7 @@ Item {
             Text {
                 id: addLabel
                 anchors.centerIn: parent
-                text: "+ Add application"
+                text: qsTr("+ Add application")
                 font.pixelSize: 12
                 color: Theme.textSecondary
             }
@@ -211,7 +211,7 @@ Item {
         property string profileName: ""
 
         MenuItem {
-            text: "Remove \"" + contextMenu.profileName + "\""
+            text: qsTr("Remove \"%1\"").arg(contextMenu.profileName)
             onTriggered: {
                 if (contextMenu.profileIndex > 0)
                     ProfileModel.removeProfile(contextMenu.profileIndex)
@@ -243,7 +243,7 @@ Item {
                 id: searchInput
                 width: parent.width
                 height: 32
-                placeholderText: "Search applications..."
+                placeholderText: qsTr("Search applications...")
                 font.pixelSize: 13
                 color: Theme.text
                 placeholderTextColor: Theme.textSecondary

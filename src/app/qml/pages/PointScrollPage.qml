@@ -178,15 +178,15 @@ Item {
                 pageHeight: renderGroup.height
 
                 calloutType: "scrollwheel"
-                title: "Scroll wheel"
+                title: qsTr("Scroll wheel")
                 settings: {
                     var s = [
-                        "Scroll direction: " + (DeviceModel.scrollInvert ? "Natural" : "Standard")
+                        qsTr("Scroll direction: %1").arg(DeviceModel.scrollInvert ? qsTr("Natural") : qsTr("Standard"))
                     ];
                     if (DeviceModel.smoothScrollSupported)
-                        s.push("Smooth scrolling: " + (DeviceModel.scrollHiRes ? "On" : "Off"));
+                        s.push(qsTr("Smooth scrolling: %1").arg(DeviceModel.scrollHiRes ? qsTr("On") : qsTr("Off")));
                     if (DeviceModel.smartShiftSupported)
-                        s.push("SmartShift: " + (DeviceModel.smartShiftEnabled ? "On" : "Off"));
+                        s.push(qsTr("SmartShift: %1").arg(DeviceModel.smartShiftEnabled ? qsTr("On") : qsTr("Off")));
                     return s;
                 }
 
@@ -227,10 +227,10 @@ Item {
                 pageHeight: renderGroup.height
 
                 calloutType: "thumbwheel"
-                title: "Thumb wheel"
+                title: qsTr("Thumb wheel")
                 settings: [
-                    "Speed: 50%",
-                    "Direction: " + (DeviceModel.thumbWheelInvert ? "Inverted" : "Normal")
+                    qsTr("Speed: 50%"),
+                    qsTr("Direction: %1").arg(DeviceModel.thumbWheelInvert ? qsTr("Inverted") : qsTr("Normal"))
                 ]
 
                 onCalloutClicked: function(type) {
@@ -269,9 +269,9 @@ Item {
                 pageHeight: renderGroup.height
 
                 calloutType: "pointerspeed"
-                title: "Pointer speed"
+                title: qsTr("Pointer speed")
                 settings: [
-                    "DPI: " + DeviceModel.currentDPI
+                    qsTr("DPI: %1").arg(DeviceModel.currentDPI)
                 ]
 
                 onCalloutClicked: function(type) {

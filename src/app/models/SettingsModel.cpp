@@ -30,6 +30,26 @@ QString SettingsModel::logFilePath() const
     return LogManager::instance().currentLogPath();
 }
 
+QString SettingsModel::language() const
+{
+    QSettings s;
+    return s.value(QStringLiteral("ui/language"), QStringLiteral("system")).toString();
+}
+
+void SettingsModel::setLanguage(const QString &language)
+{
+    static const QStringList supported = {
+        QStringLiteral("system"), QStringLiteral("ru"), QStringLiteral("en")
+    };
+    if (!supported.contains(language) || language == this->language())
+        return;
+
+    QSettings s;
+    s.setValue(QStringLiteral("ui/language"), language);
+    s.sync();
+    emit languageChanged();
+}
+
 void SettingsModel::saveThemeDark(bool dark)
 {
     QSettings s;

@@ -9,7 +9,7 @@ Dialog {
     width: Math.min(900, parent ? parent.width - 40 : 900)
     height: Math.min(640, parent ? parent.height - 40 : 640)
     anchors.centerIn: parent
-    title: "External change diff"
+    title: qsTr("External change diff")
     standardButtons: Dialog.Close
 
     property string diskText: ""
@@ -44,7 +44,7 @@ Dialog {
             Layout.fillWidth: true
             spacing: 0
             Text {
-                text: "On disk"
+                text: qsTr("On disk")
                 font.bold: true
                 font.pixelSize: 12
                 color: Theme.text
@@ -52,7 +52,7 @@ Dialog {
                 horizontalAlignment: Text.AlignHCenter
             }
             Text {
-                text: "In memory"
+                text: qsTr("In memory")
                 font.bold: true
                 font.pixelSize: 12
                 color: Theme.text

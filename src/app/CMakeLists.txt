@@ -133,6 +133,14 @@ qt_add_executable(logitune
     main.cpp
 )
 
+set(LOGITUNE_TS_FILES
+    ${CMAKE_SOURCE_DIR}/translations/logitune_ru.ts
+)
+qt_add_translations(logitune
+    TS_FILES ${LOGITUNE_TS_FILES}
+    RESOURCE_PREFIX /i18n
+)
+
 target_link_libraries(logitune PRIVATE logitune-app-lib logitune-app-libplugin Qt6::Svg Qt6::DBus Qt6::Widgets)
 target_link_options(logitune PRIVATE -rdynamic)
 

@@ -20,7 +20,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
-                text: "\u2190"
+                text: qsTr("\u2190")
                 font.pixelSize: 22
                 color: backHover.hovered ? Theme.accent : "#444444"
                 Behavior on color { ColorAnimation { duration: 120 } }
@@ -35,7 +35,7 @@ Item {
         }
 
         Text {
-            text: "Settings"
+            text: qsTr("Settings")
             font.pixelSize: 22
             font.bold: true
             color: Theme.text
@@ -57,7 +57,7 @@ Item {
         Row {
             width: parent.width
             Text {
-                text: "Dark mode"
+                text: qsTr("Dark mode")
                 font.pixelSize: 13
                 color: Theme.text
                 width: parent.width - darkToggle.width
@@ -76,11 +76,49 @@ Item {
         // Separator
         Rectangle { width: parent.width; height: 1; color: Theme.border }
 
+        // Interface language
+        Row {
+            width: parent.width
+            spacing: 12
+
+            Text {
+                text: qsTr("Interface language")
+                font.pixelSize: 13
+                color: Theme.text
+                width: parent.width - languageCombo.width - parent.spacing
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
+            ComboBox {
+                id: languageCombo
+                width: 170
+                model: [
+                    { code: "system", label: qsTr("System language") },
+                    { code: "ru", label: qsTr("Russian") },
+                    { code: "en", label: qsTr("English") }
+                ]
+                textRole: "label"
+                currentIndex: {
+                    for (var i = 0; i < model.length; ++i) {
+                        if (model[i].code === SettingsModel.language)
+                            return i
+                    }
+                    return 0
+                }
+                onActivated: function(index) {
+                    SettingsModel.language = model[index].code
+                }
+            }
+        }
+
+        // Separator
+        Rectangle { width: parent.width; height: 1; color: Theme.border }
+
         // Debug logging toggle
         Row {
             width: parent.width
             Text {
-                text: "Debug logging"
+                text: qsTr("Debug logging")
                 font.pixelSize: 13
                 color: Theme.text
                 width: parent.width - loggingToggle.width
@@ -119,7 +157,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
-                text: "Report Bug"
+                text: qsTr("Report Bug")
                 font.pixelSize: 13
                 color: SettingsModel.loggingEnabled
                     ? (reportHover.hovered ? "#000000" : Theme.accent)
@@ -146,7 +184,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
-                text: "Test Exception"
+                text: qsTr("Test Exception")
                 font.pixelSize: 13; color: "#ff4444"
             }
 
@@ -168,7 +206,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
-                text: "Reset to defaults"
+                text: qsTr("Reset to defaults")
                 font.pixelSize: 13; color: Theme.textSecondary
             }
 
@@ -181,7 +219,7 @@ Item {
 
         // App version
         Text {
-            text: "Logitune v" + Qt.application.version
+            text: qsTr("Logitune v%1").arg(Qt.application.version)
             font.pixelSize: 11
             color: Theme.textSecondary
             topPadding: 16
@@ -190,7 +228,7 @@ Item {
 
     Dialog {
         id: resetDialog
-        title: "Reset to defaults?"
+        title: qsTr("Reset to defaults?")
         modal: true
         anchors.centerIn: parent
         standardButtons: Dialog.Ok | Dialog.Cancel

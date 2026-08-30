@@ -15,6 +15,8 @@
 #include <QLockFile>
 #include <QStandardPaths>
 #include <QSystemTrayIcon>
+#include <QLocale>
+#include <QTranslator>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusVariant>
@@ -60,6 +62,25 @@ int main(int argc, char *argv[])
     app.setQuitOnLastWindowClosed(false);  // tray icon keeps app alive
     app.setWindowIcon(QIcon(":/Logitune/qml/assets/logitune-icon.svg"));
 
+    // Load the bundled translation for the current system locale. Use the
+    // explicit resource path here: QTranslator's locale-based filename
+    // probing is unreliable with qrc directories on some Qt versions.
+    QTranslator translator;
+    const QLocale systemLocale = QLocale::system();
+    QSettings languageSettings(QSettings::IniFormat, QSettings::UserScope,
+                              app.organizationName(), app.applicationName());
+    const QString selectedLanguage = languageSettings.value(
+        QStringLiteral("ui/language"), QStringLiteral("system")).toString();
+    auto wantsRussian = [&]() {
+        return selectedLanguage == QStringLiteral("ru")
+            || (selectedLanguage == QStringLiteral("system")
+                && systemLocale.language() == QLocale::Russian);
+    };
+    bool translationLoaded = wantsRussian()
+        && translator.load(QStringLiteral(":/i18n/logitune_ru.qm"));
+    if (translationLoaded)
+        app.installTranslator(&translator);
+
     // Command-line parsing
     QCommandLineParser parser;
     parser.setApplicationDescription(
@@ -101,6 +122,8 @@ int main(int argc, char *argv[])
     // Initialize logging — enabled by default, user can disable in Settings
     auto &logMgr = logitune::LogManager::instance();
     logMgr.init(true);
+    qCInfo(lcApp) << "system locale:" << systemLocale.name()
+                  << "Russian translation loaded:" << translationLoaded;
 
     // Use INI format explicitly — avoids dconf/GSettings hangs on GNOME
     QSettings::setDefaultFormat(QSettings::IniFormat);
@@ -177,6 +200,22 @@ int main(int argc, char *argv[])
     qCInfo(lcApp) << "Creating QML engine...";
     QQmlApplicationEngine engine;
     qCInfo(lcApp) << "QML engine created";
+
+    QObject::connect(controller.settingsModel(), &logitune::SettingsModel::languageChanged,
+                     &engine, [&]() {
+        app.removeTranslator(&translator);
+        const QString language = controller.settingsModel()->language();
+        const bool useRussian = language == QStringLiteral("ru")
+            || (language == QStringLiteral("system")
+                && QLocale::system().language() == QLocale::Russian);
+        translationLoaded = useRussian
+            && translator.load(QStringLiteral(":/i18n/logitune_ru.qm"));
+        if (translationLoaded)
+            app.installTranslator(&translator);
+        engine.retranslate();
+        qCInfo(lcApp) << "UI language changed:" << language
+                      << "Russian translation loaded:" << translationLoaded;
+    });
 
     class IconProvider : public QQuickImageProvider {
     public:

@@ -12,6 +12,7 @@ class SettingsModel : public QObject {
 
     Q_PROPERTY(bool loggingEnabled READ loggingEnabled WRITE setLoggingEnabled NOTIFY loggingEnabledChanged)
     Q_PROPERTY(QString logFilePath READ logFilePath NOTIFY loggingEnabledChanged)
+    Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY languageChanged)
     /// True only in debug builds. Gates developer-only affordances in QML —
     /// notably the Test Exception button, which deliberately crashes the app
     /// and must never be reachable in a shipped build.
@@ -23,6 +24,8 @@ public:
     bool loggingEnabled() const;
     void setLoggingEnabled(bool enabled);
     QString logFilePath() const;
+    QString language() const;
+    void setLanguage(const QString &language);
 
     /// Qt defines QT_NO_DEBUG for release configurations; packaging builds all
     /// use CMAKE_BUILD_TYPE=Release, so this is false in every shipped package.
@@ -42,6 +45,7 @@ public:
 
 signals:
     void loggingEnabledChanged();
+    void languageChanged();
 };
 
 } // namespace logitune

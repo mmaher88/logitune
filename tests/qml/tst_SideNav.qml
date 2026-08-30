@@ -27,19 +27,12 @@ Item {
             compare(nav.currentPage, "buttons")
         }
 
-        // Compute the y-center of a navItem by name. The easyswitch tab is
-        // conditional on DeviceModel state, so navItems.length can vary —
-        // we can't hardcode pixel offsets. Layout: 16px spacer + ~20px
-        // header (with 17px top margin) + items, each 40px tall with a
-        // 17px top margin between them.
+        // Compute the current centre from the delegate itself so this keeps
+        // working when the navigation group is repositioned.
         function navItemCenterY(name) {
-            var idx = -1;
-            for (var i = 0; i < nav.navItems.length; i++) {
-                if (nav.navItems[i].name === name) { idx = i; break; }
-            }
-            verify(idx >= 0, "no nav item named " + name)
-            // 16 spacer + 53 header block + idx * (40 item + 17 margin) + 20 to centre
-            return 16 + 53 + idx * 57 + 20;
+            var item = findByObjectName(nav, "navItem-" + name)
+            verify(item !== null, "no nav item named " + name)
+            return item.mapToItem(nav, item.width / 2, item.height / 2).y
         }
 
         function test_clickSettingsChangesPage() {

@@ -72,7 +72,7 @@ ApplicationWindow {
     onHeightChanged: if (height < minimumHeight) height = minimumHeight
 
     visible: true
-    title: "Logitune"
+    title: qsTr("Logitune")
     color: Theme.background
     flags: Qt.FramelessWindowHint | Qt.Window
 
@@ -107,7 +107,7 @@ ApplicationWindow {
         // App title
         Text {
             anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
-            text: "Logitune"
+            text: qsTr("Logitune")
             font.pixelSize: 12
             color: Theme.textSecondary
         }
@@ -124,7 +124,7 @@ ApplicationWindow {
                 HoverHandler { id: minimizeHover }
                 Text {
                     anchors.centerIn: parent
-                    text: "─"
+                    text: qsTr("─")
                     font.pixelSize: 11
                     color: Theme.textSecondary
                 }
@@ -165,7 +165,7 @@ ApplicationWindow {
                 HoverHandler { id: closeHover }
                 Text {
                     anchors.centerIn: parent
-                    text: "✕"
+                    text: qsTr("✕")
                     font.pixelSize: 11
                     color: closeHover.hovered ? "#ffffff" : Theme.textSecondary
                 }
@@ -297,13 +297,13 @@ ApplicationWindow {
             width: 400
 
             Text {
-                text: "Permission Required"
+                text: qsTr("Permission Required")
                 font { pixelSize: 24; bold: true }
                 color: Theme.text
                 anchors.horizontalCenter: parent.horizontalCenter
             }
             Text {
-                text: "Logitune needs permission to access your mouse.\n\nPlease log out and back in for udev rules to take effect."
+                text: qsTr("Logitune needs permission to access your mouse.\n\nPlease log out and back in for udev rules to take effect.")
                 font.pixelSize: 14
                 color: Theme.textSecondary
                 wrapMode: Text.WordWrap

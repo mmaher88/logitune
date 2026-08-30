@@ -138,7 +138,7 @@ Item {
                 id: nameLabel
                 width: 156
                 height: 16
-                text: root.buttonName
+                text: qsTranslate("DeviceControls", root.buttonName)
                 pixelSize: 12
                 fontWeight: Font.DemiBold
                 textColor: root.selected ? Theme.activeTabText : (hoverHandler.hovered ? Theme.accent : Theme.text)
@@ -150,7 +150,7 @@ Item {
 
             // Action name (secondary)
             Text {
-                text: root.actionName
+                text: qsTranslate("ActionModel", root.actionName)
                 font.pixelSize: 10
                 color: root.selected ? Qt.rgba(1,1,1,0.75) : "#999999"
                 width: Math.min(implicitWidth, 156)

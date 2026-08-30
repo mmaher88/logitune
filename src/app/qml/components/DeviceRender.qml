@@ -76,7 +76,7 @@ Item {
 
         Text {
             anchors.centerIn: parent
-            text: "\uD83D\uDDBC"
+            text: qsTr("\uD83D\uDDBC")
             font.pixelSize: 16
             color: Theme.text
         }
@@ -88,7 +88,7 @@ Item {
             onClicked: deviceImageDialog.open()
             hoverEnabled: true
             ToolTip.visible: replaceHover.hovered
-            ToolTip.text: "Replace image"
+            ToolTip.text: qsTr("Replace image")
             ToolTip.delay: 500
         }
     }

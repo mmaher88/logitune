@@ -9,7 +9,7 @@ Item {
         width: 400
 
         Text {
-            text: "Device"
+            text: qsTr("Device")
             font { pixelSize: 22; bold: true }
             color: Theme.text
         }
@@ -20,23 +20,23 @@ Item {
 
             Row {
                 width: parent.width
-                Text { text: "Device name"; width: 160; color: Theme.textSecondary; font.pixelSize: 13 }
+                Text { text: qsTr("Device name"); width: 160; color: Theme.textSecondary; font.pixelSize: 13 }
                 Text { text: DeviceModel.deviceName || "MX Master 3S"; color: Theme.text; font.pixelSize: 13 }
             }
             Row {
                 width: parent.width
-                Text { text: "Firmware version"; width: 160; color: Theme.textSecondary; font.pixelSize: 13 }
+                Text { text: qsTr("Firmware version"); width: 160; color: Theme.textSecondary; font.pixelSize: 13 }
                 Text { text: DeviceModel.firmwareVersion; color: Theme.text; font.pixelSize: 13 }
             }
             Row {
                 width: parent.width
-                Text { text: "Serial number"; width: 160; color: Theme.textSecondary; font.pixelSize: 13 }
+                Text { text: qsTr("Serial number"); width: 160; color: Theme.textSecondary; font.pixelSize: 13 }
                 Text { text: DeviceModel.deviceSerial; color: Theme.text; font.pixelSize: 13 }
             }
             Row {
                 width: parent.width
-                Text { text: "Per-app profiles"; width: 160; color: Theme.textSecondary; font.pixelSize: 13 }
-                Text { text: "Active"; color: Theme.batteryGreen; font.pixelSize: 13 }
+                Text { text: qsTr("Per-app profiles"); width: 160; color: Theme.textSecondary; font.pixelSize: 13 }
+                Text { text: qsTr("Active"); color: Theme.batteryGreen; font.pixelSize: 13 }
             }
         }
     }

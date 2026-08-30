@@ -81,7 +81,7 @@ Rectangle {
 
                 Text {
                     anchors.centerIn: parent
-                    text: "\u2715"   // ✕
+                    text: qsTr("\u2715")// ✕
                     font.pixelSize: 13
                     color: "#555555"
                 }
@@ -132,7 +132,7 @@ Rectangle {
                 spacing: 8
 
                 Text {
-                    text: "Scroll direction"
+                    text: qsTr("Scroll direction")
                     font.pixelSize: 16
                     font.bold: true
                     color: Theme.text
@@ -145,7 +145,7 @@ Rectangle {
 
                 RadioButton {
                     id: naturalRadio
-                    text: "Natural"
+                    text: qsTr("Natural")
                     checked: DeviceModel.scrollInvert
                     ButtonGroup.group: directionGroup
                     onClicked: DeviceModel.setScrollConfig(DeviceModel.scrollHiRes, true)
@@ -179,7 +179,7 @@ Rectangle {
 
                 RadioButton {
                     id: standardRadio
-                    text: "Standard"
+                    text: qsTr("Standard")
                     checked: !DeviceModel.scrollInvert
                     ButtonGroup.group: directionGroup
                     onClicked: DeviceModel.setScrollConfig(DeviceModel.scrollHiRes, false)
@@ -218,7 +218,7 @@ Rectangle {
                 width: parent.width
 
                 Text {
-                    text: "Smooth scrolling"
+                    text: qsTr("Smooth scrolling")
                     font.pixelSize: 16
                     font.bold: true
                     color: Theme.text
@@ -244,7 +244,7 @@ Rectangle {
                     width: parent.width
 
                     Text {
-                        text: "SmartShift"
+                        text: qsTr("SmartShift")
                         font.pixelSize: 16
                         font.bold: true
                         color: Theme.text
@@ -263,7 +263,7 @@ Rectangle {
                 LogituneSlider {
                     id: smartShiftSlider
                     width: parent.width
-                    label: "SmartShift sensitivity"
+                    label: qsTr("SmartShift sensitivity")
                     from: 1
                     to: 100
                     value: DeviceModel.smartShiftThreshold
@@ -298,7 +298,7 @@ Rectangle {
                 width: parent.width
 
                 Text {
-                    text: "Invert direction"
+                    text: qsTr("Invert direction")
                     font.pixelSize: 16
                     font.bold: true
                     color: Theme.text
@@ -335,7 +335,7 @@ Rectangle {
                 RowLayout {
                     width: parent.width
                     Text {
-                        text: "DPI"
+                        text: qsTr("DPI")
                         font.pixelSize: 16
                         font.bold: true
                         color: Theme.text

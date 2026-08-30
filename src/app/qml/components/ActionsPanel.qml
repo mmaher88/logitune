@@ -102,14 +102,16 @@ Rectangle {
                 spacing: 2
 
                 Text {
-                    text: "Actions"
+                    text: qsTr("Actions")
                     font.pixelSize: 18
                     font.bold: true
                     color: Theme.text
                 }
 
                 Text {
-                    text: root.buttonName.length > 0 ? root.buttonName : "Button"
+                    text: root.buttonName.length > 0
+                        ? qsTranslate("DeviceControls", root.buttonName)
+                        : qsTr("Button")
                     font.pixelSize: 12
                     color: Theme.textSecondary
                 }
@@ -126,7 +128,7 @@ Rectangle {
 
                 Text {
                     anchors.centerIn: parent
-                    text: "\u00D7"
+                    text: qsTr("\u00D7")
                     font.pixelSize: 18
                     color: "#999999"
                 }
@@ -194,7 +196,7 @@ Rectangle {
                             right: parent.right; rightMargin: 8
                             verticalCenter: parent.verticalCenter
                         }
-                        text: modelData.name
+                        text: qsTranslate("ActionModel", modelData.name)
                         font.pixelSize: 14
                         font.bold: isCurrent
                         color: isCurrent ? Theme.activeTabText : (wheelHover.hovered ? Theme.accent : Theme.text)
@@ -242,7 +244,7 @@ Rectangle {
                         rightMargin: 12
                     }
                     verticalAlignment: Text.AlignVCenter
-                    text: "Search actions..."
+                    text: qsTr("Search actions...")
                     font.pixelSize: 14
                     color: "#AAAAAA"
                     visible: !searchInput.text && !searchInput.activeFocus
@@ -282,7 +284,7 @@ Rectangle {
                 spacing: 6
 
                 Text {
-                    text: "SMART ACTIONS"
+                    text: qsTr("SMART ACTIONS")
                     font.pixelSize: 14
                     font.letterSpacing: 0.8
                     font.bold: true
@@ -305,7 +307,7 @@ Rectangle {
 
                 Text {
                     width: parent.width
-                    text: "Create Smart Actions to assign\ncontext-aware behaviors to buttons."
+                    text: qsTr("Create Smart Actions to assign\ncontext-aware behaviors to buttons.")
                     font.pixelSize: 12
                     color: "#AAAAAA"
                     wrapMode: Text.Wrap
@@ -358,7 +360,7 @@ Rectangle {
                         left: parent.left; leftMargin: 33
                         verticalCenter: parent.verticalCenter
                     }
-                    text: section.toUpperCase()
+                    text: qsTranslate("ActionModel", section).toUpperCase()
                     font.pixelSize: 11
                     font.letterSpacing: 0.8
                     font.bold: true
@@ -461,7 +463,7 @@ Rectangle {
                             rightMargin:    8
                             verticalCenter: parent.verticalCenter
                         }
-                        text:           name
+                        text: qsTranslate("ActionModel", name)
                         font.pixelSize: 14
                         font.bold:      isSelected
                         color:          isSelected  ? Theme.activeTabText
@@ -573,7 +575,7 @@ Rectangle {
                 spacing: 8
 
                 Text {
-                    text: "Key combination"
+                    text: qsTr("Key combination")
                     font.pixelSize: 12
                     font.bold: true
                     color: "#444444"
@@ -608,11 +610,11 @@ Rectangle {
                 }
                 text: {
                     if (root.currentActionType === "none")
-                        return "This button will do nothing when pressed."
+                        return qsTr("This button will do nothing when pressed.")
                     if (root.currentActionType === "smartshift-toggle")
-                        return "Toggles scroll wheel between ratchet and free-spin."
+                        return qsTr("Toggles scroll wheel between ratchet and free-spin.")
                     return root.currentAction.length > 0
-                           ? root.currentAction + " action assigned."
+                           ? qsTr("%1 action assigned.").arg(qsTranslate("ActionModel", root.currentAction))
                            : ""
                 }
                 font.pixelSize: 12
@@ -687,7 +689,7 @@ Rectangle {
                         visible: pickerRoot.subFlow === ""
 
                         Text {
-                            text: "Assign action to " + gestureCol.expandedLabel + ":"
+                            text: qsTr("Assign action to %1:").arg(gestureCol.expandedLabel)
                             font.pixelSize: 11
                             font.bold: true
                             color: "#444444"
@@ -708,7 +710,7 @@ Rectangle {
                                 : (noneHover.hovered ? Theme.hoverBg : "transparent")
                             Text {
                                 anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
-                                text: "None"
+                                text: qsTr("None")
                                 font.pixelSize: 11
                                 font.bold: parent.isCurrent
                                 color: parent.isCurrent
@@ -752,7 +754,7 @@ Rectangle {
                                             left: parent.left; leftMargin: 8
                                             verticalCenter: parent.verticalCenter
                                         }
-                                        text: section.toUpperCase()
+                                        text: qsTranslate("ActionModel", section).toUpperCase()
                                         font.pixelSize: 9
                                         font.letterSpacing: 0.8
                                         font.bold: true
@@ -788,7 +790,7 @@ Rectangle {
 
                                     Text {
                                         anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
-                                        text: name
+                                        text: qsTranslate("ActionModel", name)
                                         font.pixelSize: 11
                                         font.bold: parent.isCurrent
                                         color: parent.isCurrent
@@ -822,7 +824,7 @@ Rectangle {
                         spacing: 4
 
                         Text {
-                            text: "Capture keystroke for " + gestureCol.expandedLabel + ":"
+                            text: qsTr("Capture keystroke for %1:").arg(gestureCol.expandedLabel)
                             font.pixelSize: 11
                             font.bold: true
                             color: "#444444"
@@ -849,7 +851,7 @@ Rectangle {
                             color: kbBackHover.hovered ? Theme.hoverBg : "transparent"
                             Text {
                                 anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
-                                text: "← Back"
+                                text: qsTr("← Back")
                                 font.pixelSize: 11
                                 color: Theme.accent
                             }
@@ -887,7 +889,7 @@ Rectangle {
                     property string expandedLabel: ""
 
                     Text {
-                        text: "Presets"
+                        text: qsTr("Presets")
                         font.pixelSize: 12
                         font.bold: true
                         color: "#444444"
@@ -905,7 +907,7 @@ Rectangle {
                             // (KDE, GNOME, sway, ...) without a hardcoded keystroke.
                             model: [
                                 {
-                                    label: "Navigation",
+                                    label: qsTr("Navigation"),
                                     up:    { name: "",                     type: "none",      payload: "" },
                                     down:  { name: "Show desktop",         type: "preset",    payload: "show-desktop" },
                                     left:  { name: "Switch desktop left",  type: "preset",    payload: "switch-desktop-left" },
@@ -913,7 +915,7 @@ Rectangle {
                                     click: { name: "Task switcher",        type: "preset",    payload: "task-switcher" }
                                 },
                                 {
-                                    label: "Media",
+                                    label: qsTr("Media"),
                                     up:    { name: "",            type: "none",      payload: "" },
                                     down:  { name: "Mute",        type: "keystroke", payload: "Mute" },
                                     left:  { name: "Play/Pause",  type: "keystroke", payload: "Play" },
@@ -921,7 +923,7 @@ Rectangle {
                                     click: { name: "",            type: "none",      payload: "" }
                                 },
                                 {
-                                    label: "Window",
+                                    label: qsTr("Window"),
                                     up:    { name: "",             type: "none",   payload: "" },
                                     down:  { name: "Show desktop", type: "preset", payload: "show-desktop" },
                                     left:  { name: "",             type: "none",   payload: "" },
@@ -968,7 +970,7 @@ Rectangle {
                     Item { width: 1; height: 8 }
 
                     Text {
-                        text: "Gesture directions"
+                        text: qsTr("Gesture directions")
                         font.pixelSize: 12
                         font.bold: true
                         color: "#444444"
@@ -977,11 +979,11 @@ Rectangle {
 
                     Repeater {
                         model: [
-                            { dir: "↑", label: "Up",    key: "up" },
-                            { dir: "↓", label: "Down",  key: "down" },
-                            { dir: "←", label: "Left",  key: "left" },
-                            { dir: "→", label: "Right", key: "right" },
-                            { dir: "◉", label: "Click", key: "click" },
+                            { dir: "↑", label: qsTr("Up"),    key: "up" },
+                            { dir: "↓", label: qsTr("Down"),  key: "down" },
+                            { dir: "←", label: qsTr("Left"),  key: "left" },
+                            { dir: "→", label: qsTr("Right"), key: "right" },
+                            { dir: "◉", label: qsTr("Click"), key: "click" },
                         ]
 
                         delegate: Column {
@@ -1015,7 +1017,9 @@ Rectangle {
                                         Layout.fillWidth: true
                                     }
                                     Text {
-                                        text: gestureRowRect.actionName || "None"
+                                        text: gestureRowRect.actionName
+                                            ? qsTranslate("ActionModel", gestureRowRect.actionName)
+                                            : qsTr("None")
                                         font.pixelSize: 11
                                         color: gestureRowRect.actionName ? Theme.accent : "#AAAAAA"
                                         Layout.preferredWidth: implicitWidth

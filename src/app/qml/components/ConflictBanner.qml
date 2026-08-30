@@ -29,18 +29,18 @@ Rectangle {
         spacing: 8
 
         Text {
-            text: "This file was changed on disk."
+            text: qsTr("This file was changed on disk.")
             font.pixelSize: 12
             color: "#856404"
             Layout.fillWidth: true
         }
 
         Button {
-            text: "Keep my edits"
+            text: qsTr("Keep my edits")
             onClicked: root.conflictPath = ""
         }
         Button {
-            text: "Load disk version"
+            text: qsTr("Load disk version")
             onClicked: {
                 if (typeof EditorModel !== 'undefined') {
                     EditorModel.reset()
@@ -49,7 +49,7 @@ Rectangle {
             }
         }
         Button {
-            text: "View diff"
+            text: qsTr("View diff")
             onClicked: root.viewDiffRequested(root.conflictPath)
         }
     }

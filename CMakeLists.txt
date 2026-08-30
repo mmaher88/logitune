@@ -96,7 +96,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 
-find_package(Qt6 6.4 REQUIRED COMPONENTS Core Quick Svg DBus Widgets Concurrent Test QuickTest Network)
+find_package(Qt6 6.4 REQUIRED COMPONENTS Core Quick Svg DBus Widgets Concurrent Test QuickTest Network LinguistTools)
 option(LOGITUNE_REQUIRE_LAYER_SHELL
        "Fail configuration when LayerShellQt is unavailable" OFF)
 find_package(LayerShellQt QUIET)
