@@ -78,7 +78,8 @@ ScrollView {
         var found = findAction(entry.action)
         var app = findApplication(entry.action)
         catalog.currentIndex = Math.max(0, found)
-        actionKind.currentIndex = isFolder(entry) ? 4 : found >= 0 ? 0
+        actionKind.currentIndex = isFolder(entry) ? 4
+            : entry.adjustment === "volume" ? 5 : found >= 0 ? 0
             : app >= 0 ? 2
             : entry.action.indexOf("app-launch:") === 0 ? 3 : 1
         editingChildren = isFolder(entry) ? entry.children.slice() : []
@@ -98,7 +99,7 @@ ScrollView {
         var found = findAction(child.action)
         var app = findApplication(child.action)
         childCatalog.currentIndex = Math.max(0, found)
-        childActionKind.currentIndex = found >= 0 ? 0
+        childActionKind.currentIndex = child.adjustment === "volume" ? 4 : found >= 0 ? 0
             : app >= 0 ? 2
             : child.action.indexOf("app-launch:") === 0 ? 3 : 1
         childApplicationCatalog.currentIndex = Math.max(0, app)
@@ -153,6 +154,7 @@ ScrollView {
                         id: iconProbe
                         visible: false
                         action: entryRow.modelData.action
+                        adjustment: entryRow.modelData.adjustment || ""
                     }
                 }
                 ToolButton {
@@ -222,7 +224,7 @@ ScrollView {
                 Layout.fillWidth: true
                 model: [qsTr("Existing action"), qsTr("Keyboard shortcut"),
                         qsTr("Installed application"), qsTr("Launch command"),
-                        qsTr("Folder")]
+                        qsTr("Folder"), qsTr("Volume adjustment")]
             }
             ComboBox {
                 id: catalog
@@ -337,11 +339,13 @@ ScrollView {
                     text: qsTr("Save")
                     onClicked: {
                         var folder = actionKind.currentIndex === 4
-                        var action = folder ? "default" : root.selectedAction(
+                        var adjustment = actionKind.currentIndex === 5 ? "volume" : ""
+                        var action = folder || adjustment.length ? "default" : root.selectedAction(
                             actionKind.currentIndex, catalog.currentIndex,
                             applicationCatalog.currentIndex, payloadField.text)
                         var entry = {label: labelField.text.trim(), action: action}
                         if (folder) entry.children = root.editingChildren.slice()
+                        if (adjustment.length) entry.adjustment = adjustment
                         var items = DeviceModel.radialItems.slice()
                         if (root.editingIndex === items.length) items.push(entry)
                         else items[root.editingIndex] = entry
@@ -376,7 +380,8 @@ ScrollView {
                 objectName: "radialChildActionKind"
                 Layout.fillWidth: true
                 model: [qsTr("Existing action"), qsTr("Keyboard shortcut"),
-                        qsTr("Installed application"), qsTr("Launch command")]
+                        qsTr("Installed application"), qsTr("Launch command"),
+                        qsTr("Volume adjustment")]
             }
             ComboBox {
                 id: childCatalog
@@ -452,7 +457,8 @@ ScrollView {
                     text: qsTr("Save")
                     onClicked: {
                         var label = childLabelField.text.trim()
-                        var action = root.selectedAction(
+                        var adjustment = childActionKind.currentIndex === 4 ? "volume" : ""
+                        var action = adjustment.length ? "default" : root.selectedAction(
                             childActionKind.currentIndex, childCatalog.currentIndex,
                             childApplicationCatalog.currentIndex, childPayloadField.text)
                         if (!label.length || !action.length
@@ -462,6 +468,7 @@ ScrollView {
                         }
                         var children = root.editingChildren.slice()
                         var child = {label: label, action: action}
+                        if (adjustment.length) child.adjustment = adjustment
                         if (root.editingChildIndex < 0) children.push(child)
                         else children[root.editingChildIndex] = child
                         root.editingChildren = children

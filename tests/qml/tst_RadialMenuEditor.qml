@@ -135,4 +135,17 @@ TestCase {
         verify(ring.adjustHovered(120))
         verify(emitted)
     }
+
+    function test_volumeAdjustmentIsRecognizedByEditor() {
+        var editor = createTemporaryObject(editorComponent, this)
+        verify(editor)
+        var adjustment = {label: "Volume", action: "default", adjustment: "volume"}
+        verify(!editor.isFolder(adjustment))
+        compare(adjustment.adjustment, "volume")
+
+        var icon = createTemporaryObject(iconComponent, this,
+                                         {action: "default", adjustment: "volume"})
+        verify(icon)
+        compare(icon.glyph, "volume-2")
+    }
 }
