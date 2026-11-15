@@ -279,6 +279,25 @@ TEST_F(ButtonActionDispatcherFixture, HeldRadialMenuReleaseActivatesHoveredItem)
     EXPECT_EQ(m_injector->lastArg("injectKeystroke"), QStringLiteral("Ctrl+C"));
 }
 
+TEST_F(ButtonActionDispatcherFixture, RadialVolumeAdjustmentUsesSafeMediaKeys) {
+    attachMockSession();
+    m_desktop->setSupportsActionRing(true);
+    setProfileButton(hwProfile(), 3, {ButtonAction::RadialMenu, {}});
+    hwProfile().radialMenu.items[0] = {
+        QStringLiteral("Volume"), {ButtonAction::Default, {}}, {},
+        QStringLiteral("volume")};
+
+    m_dispatcher->onDivertedButtonPressed(m_physical, kBackCid, true);
+    ASSERT_TRUE(m_dispatcher->radialMenu()->visible());
+    m_dispatcher->radialMenu()->adjust(0, -1, 1);
+    EXPECT_EQ(m_injector->lastArg("injectKeystroke"), QStringLiteral("VolumeUp"));
+    m_dispatcher->radialMenu()->adjust(0, -1, -1);
+    EXPECT_EQ(m_injector->lastArg("injectKeystroke"), QStringLiteral("VolumeDown"));
+    m_dispatcher->radialMenu()->activate(0, -1);
+    EXPECT_EQ(m_injector->lastArg("injectKeystroke"), QStringLiteral("Mute"));
+    EXPECT_TRUE(m_dispatcher->radialMenu()->visible());
+}
+
 TEST_F(ButtonActionDispatcherFixture, MediaActionInjectsViaExecutor) {
     attachMockSession();
     setProfileButton(hwProfile(), 4,

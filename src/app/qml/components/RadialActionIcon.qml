@@ -4,9 +4,11 @@ import QtQuick.Controls
 Item {
     id: root
     property string action: "default"
+    property string adjustment: ""
     property color color: "white"
 
     readonly property string glyph: {
+        if (adjustment === "volume") return "volume-2"
         var names = {
             "keystroke:Ctrl+C": "copy",
             "keystroke:Ctrl+V": "clipboard-paste",

@@ -70,6 +70,7 @@ private:
     static constexpr int kThumbThreshold = 15;
 
     void executeRadialAction(const ButtonAction &action);
+    void executeRadialAdjustment(const QString &adjustment, int steps);
     void cancelRadialMenu();
 
     ProfileEngine   *m_profileEngine;

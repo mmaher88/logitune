@@ -116,4 +116,23 @@ TestCase {
         compare(editor.selectedAction(3, 0, 0, "konsole"),
                 "app-launch:konsole")
     }
+
+    function test_volumeAdjustmentUsesTypedSignal() {
+        var ring = createTemporaryObject(ringComponent, this)
+        verify(ring)
+        ring.entries = [
+            {label: "Volume", action: "default", adjustment: "volume"},
+            {label: "Paste", action: "keystroke:Ctrl+V"}
+        ]
+        ring.updateHover(200, 90)
+        var emitted = false
+        ring.adjusted.connect(function(index, child, steps) {
+            compare(index, 0)
+            compare(child, -1)
+            compare(steps, 1)
+            emitted = true
+        })
+        verify(ring.adjustHovered(120))
+        verify(emitted)
+    }
 }

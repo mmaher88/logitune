@@ -20,6 +20,9 @@ Window {
         onHoveredIndexChanged: RadialMenu.setHoveredTarget(hoveredIndex, hoveredChildIndex)
         onHoveredChildIndexChanged: RadialMenu.setHoveredTarget(hoveredIndex, hoveredChildIndex)
         onActivated: function(index, childIndex) { RadialMenu.activate(index, childIndex) }
+        onAdjusted: function(index, childIndex, steps) {
+            RadialMenu.adjust(index, childIndex, steps)
+        }
         onCancelled: RadialMenu.cancel()
     }
 }

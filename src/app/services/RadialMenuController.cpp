@@ -55,11 +55,13 @@ QVariantList RadialMenuController::items() const
             children.push_back(QVariantMap{
                 {QStringLiteral("label"), child.label},
                 {QStringLiteral("action"), child.action.serialize()},
+                {QStringLiteral("adjustment"), child.adjustment},
             });
         }
         return QVariantMap{{QStringLiteral("label"), item.label},
                            {QStringLiteral("action"), item.action.serialize()},
-                           {QStringLiteral("children"), children}};
+                           {QStringLiteral("children"), children},
+                           {QStringLiteral("adjustment"), item.adjustment}};
     };
     QVariantList result;
     result.reserve(m_config.items.size());
@@ -109,10 +111,24 @@ void RadialMenuController::activate(int index, int childIndex)
     const RadialMenuItem &item = m_config.items.at(index);
     if (item.isFolder() && childIndex < 0) return;
     if (childIndex >= item.children.size()) return;
-    const ButtonAction action = childIndex >= 0
-        ? item.children.at(childIndex).action : item.action;
+    const RadialMenuItem &target = childIndex >= 0 ? item.children.at(childIndex) : item;
+    if (!target.adjustment.isEmpty()) {
+        emit adjustmentRequested(target.adjustment, 0);
+        return;
+    }
+    const ButtonAction action = target.action;
     close(false);
     emit triggered(action);
+}
+
+void RadialMenuController::adjust(int index, int childIndex, int steps)
+{
+    if (!m_visible || steps == 0 || index < 0 || index >= m_config.items.size()) return;
+    const RadialMenuItem &item = m_config.items.at(index);
+    if (childIndex >= item.children.size()) return;
+    const RadialMenuItem &target = childIndex >= 0 ? item.children.at(childIndex) : item;
+    if (target.adjustment.isEmpty()) return;
+    emit adjustmentRequested(target.adjustment, steps > 0 ? 1 : -1);
 }
 
 void RadialMenuController::cancel()

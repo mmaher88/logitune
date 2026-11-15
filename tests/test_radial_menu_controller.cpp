@@ -130,6 +130,33 @@ TEST(RadialMenuController, FolderParentStaysOpenAndChildActivates)
     EXPECT_EQ(fired.serialize(), QStringLiteral("keystroke:Ctrl+V"));
 }
 
+TEST(RadialMenuController, VolumeAdjustmentStaysOpenAndEmitsTypedSteps)
+{
+    MockDesktop desktop;
+    desktop.setSupportsActionRing(true);
+    RadialMenuController controller(&desktop);
+    RadialMenuConfig config;
+    config.items[0] = {QStringLiteral("Volume"), {ButtonAction::Default, {}}, {},
+                       QStringLiteral("volume")};
+    QString adjustment;
+    int steps = 99;
+    QObject::connect(&controller, &RadialMenuController::adjustmentRequested,
+                     [&adjustment, &steps](const QString &name, int value) {
+        adjustment = name;
+        steps = value;
+    });
+
+    controller.begin(config);
+    controller.adjust(0, -1, -120);
+    EXPECT_TRUE(controller.visible());
+    EXPECT_EQ(adjustment, QStringLiteral("volume"));
+    EXPECT_EQ(steps, -1);
+
+    controller.activate(0, -1);
+    EXPECT_TRUE(controller.visible());
+    EXPECT_EQ(steps, 0);
+}
+
 TEST(KDeDesktop, ActionRingPlacementClampsToAvailableGeometry)
 {
     const QRect available(100, 50, 1000, 700);

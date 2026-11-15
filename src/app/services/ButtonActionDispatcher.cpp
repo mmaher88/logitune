@@ -22,6 +22,8 @@ ButtonActionDispatcher::ButtonActionDispatcher(ProfileEngine *profileEngine,
 {
     connect(&m_radialMenu, &RadialMenuController::triggered,
             this, &ButtonActionDispatcher::executeRadialAction);
+    connect(&m_radialMenu, &RadialMenuController::adjustmentRequested,
+            this, &ButtonActionDispatcher::executeRadialAdjustment);
     connect(&m_radialMenu, &RadialMenuController::dismissed, this, [this]() {
         m_radialDevice.clear();
         m_radialSerial.clear();
@@ -233,6 +235,17 @@ void ButtonActionDispatcher::executeRadialAction(const ButtonAction &action)
         toFire = *resolved;
     }
     m_actionExecutor->executeAction(toFire);
+}
+
+void ButtonActionDispatcher::executeRadialAdjustment(const QString &adjustment, int steps)
+{
+    if (!m_radialDevice || adjustment != QLatin1String("volume")) return;
+    if (steps > 0)
+        m_actionExecutor->injectKeystroke(QStringLiteral("VolumeUp"));
+    else if (steps < 0)
+        m_actionExecutor->injectKeystroke(QStringLiteral("VolumeDown"));
+    else
+        m_actionExecutor->injectKeystroke(QStringLiteral("Mute"));
 }
 
 void ButtonActionDispatcher::onThumbWheelRotation(PhysicalDevice *device, int delta)

@@ -32,6 +32,7 @@ public:
 
     void begin(const RadialMenuConfig &config);
     Q_INVOKABLE void activate(int index, int childIndex);
+    Q_INVOKABLE void adjust(int index, int childIndex, int steps);
     Q_INVOKABLE void setHoveredTarget(int index, int childIndex);
     void activateHovered();
     Q_INVOKABLE void cancel();
@@ -41,6 +42,7 @@ signals:
     void changed();
     void itemsChanged();
     void triggered(const logitune::ButtonAction &action);
+    void adjustmentRequested(const QString &adjustment, int steps);
     void dismissed();
 
 private:

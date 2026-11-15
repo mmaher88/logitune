@@ -21,6 +21,7 @@ Item {
     readonly property var expandedChildren: expandedIndex >= 0
         && expandedIndex < entries.length ? (entries[expandedIndex].children || []) : []
     signal activated(int index, int childIndex)
+    signal adjusted(int index, int childIndex, int steps)
     signal cancelled()
     signal actionClicked(int index)
 
@@ -109,6 +110,22 @@ Item {
         else if (hoveredIndex >= 0) activated(hoveredIndex, hoveredChildIndex)
     }
 
+    function hoveredEntry() {
+        if (hoveredIndex < 0 || hoveredIndex >= entries.length) return null
+        if (hoveredChildIndex >= 0) {
+            var children = entries[hoveredIndex].children || []
+            return hoveredChildIndex < children.length ? children[hoveredChildIndex] : null
+        }
+        return entries[hoveredIndex]
+    }
+
+    function adjustHovered(steps) {
+        var entry = hoveredEntry()
+        if (!entry || entry.adjustment !== "volume" || steps === 0) return false
+        adjusted(hoveredIndex, hoveredChildIndex, steps > 0 ? 1 : -1)
+        return true
+    }
+
     MouseArea {
         anchors.fill: parent
         enabled: !ring.editing
@@ -122,6 +139,9 @@ Item {
             ring.hoveredChildIndex = -1
         }
         onClicked: ring.chooseHovered()
+        onWheel: function(wheel) {
+            if (ring.adjustHovered(wheel.angleDelta.y)) wheel.accepted = true
+        }
     }
 
     Rectangle {
@@ -165,6 +185,7 @@ Item {
                 anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
                 width: 20; height: 20
                 action: entryDelegate.modelData.action
+                adjustment: entryDelegate.modelData.adjustment || ""
                 color: entryDelegate.selected ? "white" : Theme.text
             }
             Text {
@@ -212,6 +233,7 @@ Item {
                 anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
                 width: 18; height: 18
                 action: childDelegate.modelData.action
+                adjustment: childDelegate.modelData.adjustment || ""
                 color: childDelegate.selected ? "white" : Theme.text
             }
             Text {
