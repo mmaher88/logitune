@@ -72,6 +72,7 @@ TestCase {
     function test_ringHitZonesAreLargerThanPaintedButtons() {
         var ring = createTemporaryObject(ringComponent, this)
         verify(ring)
+        verify(ring.open)
 
         compare(ring.hitTest(200, 200).index, ring.centreTarget)
         compare(ring.hitTest(200, 90).index, 0)

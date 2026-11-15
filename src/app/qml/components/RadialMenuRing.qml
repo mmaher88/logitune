@@ -6,6 +6,7 @@ Item {
     id: ring
     property var entries: []
     property bool editing: false
+    property bool open: true
     readonly property int noTarget: -2
     readonly property int centreTarget: -1
     property int hoveredIndex: noTarget
@@ -24,6 +25,11 @@ Item {
     signal adjusted(int index, int childIndex, int steps)
     signal cancelled()
     signal actionClicked(int index)
+
+    opacity: open ? 1 : 0
+    scale: open ? 1 : 0.86
+    Behavior on opacity { NumberAnimation { duration: 125; easing.type: Easing.OutCubic } }
+    Behavior on scale { NumberAnimation { duration: 125; easing.type: Easing.OutBack } }
 
     function entryCentre(index) {
         var angle = -Math.PI / 2 + index * 2 * Math.PI

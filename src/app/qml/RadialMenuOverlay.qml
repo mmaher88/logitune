@@ -9,10 +9,14 @@ Window {
     x: RadialMenu.overlayPosition.x
     y: RadialMenu.overlayPosition.y
     visible: RadialMenu.visible
+    transientParent: null
+    title: qsTr("Logitune Action Ring")
     color: "transparent"
     flags: Qt.FramelessWindowHint | Qt.Tool | Qt.WindowStaysOnTopHint
+           | Qt.WindowDoesNotAcceptFocus
 
     Component.onCompleted: RadialMenu.configureWindow(overlay)
+    onClosing: RadialMenu.cancel()
 
     MouseArea {
         anchors.fill: parent
@@ -25,6 +29,7 @@ Window {
         height: 520
         x: RadialMenu.hubPosition.x - width / 2
         y: RadialMenu.hubPosition.y - height / 2
+        open: RadialMenu.visible
         entries: RadialMenu.items
         onHoveredIndexChanged: RadialMenu.setHoveredTarget(hoveredIndex, hoveredChildIndex)
         onHoveredChildIndexChanged: RadialMenu.setHoveredTarget(hoveredIndex, hoveredChildIndex)
