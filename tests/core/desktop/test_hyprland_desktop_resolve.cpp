@@ -175,6 +175,53 @@ TEST(HyprlandDesktopResolve, ResolveReturnsNulloptForOtherDesktopVariant) {
     EXPECT_FALSE(d.resolveNamedAction("kde-only").has_value());
 }
 
+TEST(HyprlandDesktopActionRing, ParsesCursorAndRejectsInvalidReplies) {
+    EXPECT_EQ(HyprlandDesktop::parseCursorPosition(R"({"x":123.4,"y":456.6})"),
+              QPoint(123, 457));
+    EXPECT_FALSE(HyprlandDesktop::parseCursorPosition("not json").has_value());
+    EXPECT_FALSE(HyprlandDesktop::parseCursorPosition(R"({"x":1})").has_value());
+}
+
+TEST(HyprlandDesktopActionRing, PlacementClampsToAvailableGeometry) {
+    const QRect available(100, 50, 1000, 700);
+    const QSize size(520, 520);
+    const QPoint anchor(260, 260);
+    EXPECT_EQ(HyprlandDesktop::actionRingPlacement(QPoint(150, 80), available, size, anchor),
+              QPoint(100, 50));
+    EXPECT_EQ(HyprlandDesktop::actionRingPlacement(QPoint(1090, 740), available, size, anchor),
+              QPoint(580, 230));
+}
+
+TEST(HyprlandDesktopActionRing, RequestsCursorThroughDesktopIntegration) {
+    HyprlandDesktop desktop;
+    QByteArray requested;
+    desktop.setCommandReader([&requested](const QByteArray &command) {
+        requested = command;
+        return QByteArrayLiteral(R"({"x":120,"y":140})");
+    });
+    QSignalSpy ready(&desktop, &IDesktopIntegration::actionRingPlacementReady);
+    QSignalSpy failed(&desktop, &IDesktopIntegration::actionRingPlacementFailed);
+
+    desktop.requestActionRingPlacement(42, QSize(200, 200), QPoint(100, 100));
+
+    EXPECT_EQ(requested, QByteArrayLiteral("j/cursorpos"));
+    ASSERT_EQ(ready.size(), 1);
+    EXPECT_EQ(failed.size(), 0);
+    EXPECT_EQ(ready.at(0).at(0).toInt(), 42);
+    EXPECT_EQ(ready.at(0).at(3).toPoint(), QPoint(120, 140));
+}
+
+TEST(HyprlandDesktopActionRing, InvalidCursorReplyReportsFailure) {
+    HyprlandDesktop desktop;
+    desktop.setCommandReader([](const QByteArray &) { return QByteArrayLiteral("{}"); });
+    QSignalSpy failed(&desktop, &IDesktopIntegration::actionRingPlacementFailed);
+
+    desktop.requestActionRingPlacement(7, QSize(200, 200), QPoint(100, 100));
+
+    ASSERT_EQ(failed.size(), 1);
+    EXPECT_EQ(failed.at(0).at(0).toInt(), 7);
+}
+
 TEST(HyprlandDesktopFocus, ActiveWindowEventEmitsFocusSignal) {
     QTemporaryDir tmp;
     ASSERT_TRUE(tmp.isValid());

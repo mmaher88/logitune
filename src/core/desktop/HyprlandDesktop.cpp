@@ -4,12 +4,16 @@
 
 #include <QDir>
 #include <QFileInfo>
+#include <QGuiApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLocalSocket>
 #include <QProcessEnvironment>
 #include <QTimer>
+#include <QScreen>
+
+#include <algorithm>
 
 namespace logitune {
 
@@ -106,6 +110,52 @@ std::optional<ButtonAction> HyprlandDesktop::resolveNamedAction(const QString &i
     }
 
     return std::nullopt;
+}
+
+std::optional<QPoint> HyprlandDesktop::parseCursorPosition(const QByteArray &json)
+{
+    QJsonParseError error{};
+    const QJsonDocument document = QJsonDocument::fromJson(json, &error);
+    if (error.error != QJsonParseError::NoError || !document.isObject())
+        return std::nullopt;
+    const QJsonObject cursor = document.object();
+    if (!cursor.value(QStringLiteral("x")).isDouble()
+        || !cursor.value(QStringLiteral("y")).isDouble())
+        return std::nullopt;
+    return QPoint(qRound(cursor.value(QStringLiteral("x")).toDouble()),
+                  qRound(cursor.value(QStringLiteral("y")).toDouble()));
+}
+
+QPoint HyprlandDesktop::actionRingPlacement(const QPoint &cursor, const QRect &available,
+                                            const QSize &windowSize, const QPoint &anchor)
+{
+    const QPoint desired = cursor - anchor;
+    const int maxX = std::max(available.left(), available.x() + available.width()
+                                                    - windowSize.width());
+    const int maxY = std::max(available.top(), available.y() + available.height()
+                                                   - windowSize.height());
+    return {std::clamp(desired.x(), available.left(), maxX),
+            std::clamp(desired.y(), available.top(), maxY)};
+}
+
+void HyprlandDesktop::requestActionRingPlacement(int requestId, const QSize &windowSize,
+                                                 const QPoint &anchor)
+{
+    const auto cursor = parseCursorPosition(readHyprlandCommand(QByteArrayLiteral("j/cursorpos")));
+    if (!cursor.has_value()) {
+        emit actionRingPlacementFailed(requestId);
+        return;
+    }
+    QScreen *screen = QGuiApplication::screenAt(*cursor);
+    if (!screen) screen = QGuiApplication::primaryScreen();
+    if (!screen) {
+        emit actionRingPlacementFailed(requestId);
+        return;
+    }
+    const QRect geometry = screen->availableGeometry();
+    emit actionRingPlacementReady(requestId,
+                                  actionRingPlacement(*cursor, geometry, windowSize, anchor),
+                                  geometry, *cursor);
 }
 
 void HyprlandDesktop::connectEventSocket()
@@ -215,6 +265,8 @@ QString HyprlandDesktop::commandSocketPath() const
 
 QByteArray HyprlandDesktop::readHyprlandCommand(const QByteArray &command) const
 {
+    if (m_commandReader)
+        return m_commandReader(command);
     const QString path = commandSocketPath();
     if (path.isEmpty() || !QFileInfo::exists(path))
         return {};
