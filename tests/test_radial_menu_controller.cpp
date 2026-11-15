@@ -202,6 +202,12 @@ TEST(RadialMenuController, VolumeAdjustmentStaysOpenAndEmitsTypedSteps)
     EXPECT_TRUE(controller.visible());
     EXPECT_EQ(adjustment, QStringLiteral("volume"));
     EXPECT_EQ(steps, -1);
+    EXPECT_EQ(controller.adjustmentIndex(), 0);
+    EXPECT_EQ(controller.adjustmentChildIndex(), -1);
+    EXPECT_EQ(controller.adjustmentSteps(), -1);
+
+    controller.adjust(0, -1, -120);
+    EXPECT_EQ(controller.adjustmentSteps(), -2);
 
     controller.activate(0, -1);
     EXPECT_TRUE(controller.visible());

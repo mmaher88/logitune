@@ -188,6 +188,19 @@ TestCase {
         compare(ring.pressedIndex, ring.noTarget)
     }
 
+    function test_volumeAdjustmentShowsStepFeedback() {
+        var ring = createTemporaryObject(ringComponent, this)
+        verify(ring)
+        compare(ring.feedbackText(0, -1, "Volume"), "Volume")
+        ring.feedbackIndex = 0
+        ring.feedbackChildIndex = -1
+        ring.feedbackSteps = 3
+        compare(ring.feedbackText(0, -1, "Volume"), "Volume +3")
+        ring.feedbackSteps = -2
+        compare(ring.feedbackText(0, -1, "Volume"), "Volume -2")
+        compare(ring.feedbackText(0, 1, "Child volume"), "Child volume")
+    }
+
     function test_volumeAdjustmentIsRecognizedByEditor() {
         var editor = createTemporaryObject(editorComponent, this)
         verify(editor)

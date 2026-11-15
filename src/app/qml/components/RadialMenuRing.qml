@@ -8,6 +8,9 @@ Item {
     property bool editing: false
     property bool open: true
     property real sizeScale: 1
+    property int feedbackIndex: -1
+    property int feedbackChildIndex: -1
+    property int feedbackSteps: 0
     readonly property int noTarget: -2
     readonly property int centreTarget: -1
     property int hoveredIndex: noTarget
@@ -137,6 +140,13 @@ Item {
             return childIndex < children.length ? children[childIndex] : null
         }
         return entries[index]
+    }
+
+    function feedbackText(index, childIndex, label) {
+        if (feedbackSteps === 0 || feedbackIndex !== index
+                || feedbackChildIndex !== childIndex)
+            return label
+        return label + " " + (feedbackSteps > 0 ? "+" : "") + feedbackSteps
     }
 
     function beginPress(x, y) {
@@ -282,7 +292,8 @@ Item {
                 Text {
                     id: labelText
                     anchors.centerIn: parent
-                    text: entryDelegate.modelData.label
+                    text: ring.feedbackText(entryDelegate.index, -1,
+                                            entryDelegate.modelData.label)
                     color: Theme.text
                     font.pixelSize: 11
                 }
@@ -342,7 +353,8 @@ Item {
                 Text {
                     id: childLabel
                     anchors.centerIn: parent
-                    text: childDelegate.modelData.label
+                    text: ring.feedbackText(ring.expandedIndex, childDelegate.index,
+                                            childDelegate.modelData.label)
                     color: Theme.text
                     font.pixelSize: 11
                 }

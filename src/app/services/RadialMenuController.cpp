@@ -94,6 +94,9 @@ void RadialMenuController::begin(const RadialMenuConfig &config)
     m_config = config;
     m_hoveredIndex = -2;
     m_hoveredChildIndex = -1;
+    m_adjustmentIndex = -1;
+    m_adjustmentChildIndex = -1;
+    m_adjustmentSteps = 0;
     m_active = true;
     emit itemsChanged();
     ++m_requestId;
@@ -148,7 +151,15 @@ void RadialMenuController::adjust(int index, int childIndex, int steps)
     if (childIndex >= item.children.size()) return;
     const RadialMenuItem &target = childIndex >= 0 ? item.children.at(childIndex) : item;
     if (target.adjustment.isEmpty()) return;
-    emit adjustmentRequested(target.adjustment, steps > 0 ? 1 : -1);
+    const int direction = steps > 0 ? 1 : -1;
+    if (m_adjustmentIndex != index || m_adjustmentChildIndex != childIndex) {
+        m_adjustmentIndex = index;
+        m_adjustmentChildIndex = childIndex;
+        m_adjustmentSteps = 0;
+    }
+    m_adjustmentSteps = std::clamp(m_adjustmentSteps + direction, -1000, 1000);
+    emit changed();
+    emit adjustmentRequested(target.adjustment, direction);
 }
 
 void RadialMenuController::cancel()
@@ -165,6 +176,9 @@ void RadialMenuController::close(bool notifyDismissed)
     m_visible = false;
     m_hoveredIndex = -2;
     m_hoveredChildIndex = -1;
+    m_adjustmentIndex = -1;
+    m_adjustmentChildIndex = -1;
+    m_adjustmentSteps = 0;
     if (changedState) emit changed();
     if (changedState && notifyDismissed) emit dismissed();
 }

@@ -22,6 +22,9 @@ class RadialMenuController : public QObject {
     Q_PROPERTY(QPoint hubPosition READ hubPosition NOTIFY changed)
     Q_PROPERTY(int sizeIndex READ sizeIndex WRITE setSizeIndex NOTIFY sizeChanged)
     Q_PROPERTY(qreal ringScale READ ringScale NOTIFY sizeChanged)
+    Q_PROPERTY(int adjustmentIndex READ adjustmentIndex NOTIFY changed)
+    Q_PROPERTY(int adjustmentChildIndex READ adjustmentChildIndex NOTIFY changed)
+    Q_PROPERTY(int adjustmentSteps READ adjustmentSteps NOTIFY changed)
 public:
     explicit RadialMenuController(IDesktopIntegration *desktop,
                                   QObject *parent = nullptr);
@@ -35,6 +38,9 @@ public:
     QPoint hubPosition() const { return m_cursorPosition - m_screenGeometry.topLeft(); }
     int sizeIndex() const { return m_sizeIndex; }
     qreal ringScale() const;
+    int adjustmentIndex() const { return m_adjustmentIndex; }
+    int adjustmentChildIndex() const { return m_adjustmentChildIndex; }
+    int adjustmentSteps() const { return m_adjustmentSteps; }
 
     void begin(const RadialMenuConfig &config);
     Q_INVOKABLE void activate(int index, int childIndex);
@@ -67,6 +73,9 @@ private:
     int m_hoveredIndex = -2;
     int m_hoveredChildIndex = -1;
     int m_sizeIndex = 1;
+    int m_adjustmentIndex = -1;
+    int m_adjustmentChildIndex = -1;
+    int m_adjustmentSteps = 0;
     bool m_active = false;
     bool m_visible = false;
     bool m_layerShell = false;
