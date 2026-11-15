@@ -95,12 +95,9 @@ void ProfileOrchestrator::setupProfileForDevice(PhysicalDevice *device)
                  i < static_cast<int>(controls.size()) &&
                  i < static_cast<int>(seed.buttons.size()); ++i) {
                 const auto &ctrl = controls[i];
-                if (ctrl.defaultActionType == "gesture-trigger")
-                    seed.buttons[i] = {ButtonAction::GestureTrigger, {}};
-                else if (ctrl.defaultActionType == "smartshift-toggle")
-                    seed.buttons[i] = {ButtonAction::SmartShiftToggle, {}};
-                else if (ctrl.defaultActionType == "dpi-cycle")
-                    seed.buttons[i] = {ButtonAction::DpiCycle, {}};
+                const ButtonAction action = ButtonAction::parse(ctrl.defaultActionType);
+                if (action.type != ButtonAction::Default)
+                    seed.buttons[i] = action;
             }
             const auto defaultGestures = descriptor->defaultGestures();
             for (auto it = defaultGestures.begin();

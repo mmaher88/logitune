@@ -908,7 +908,8 @@ void DeviceSession::divertButton(uint16_t controlId, bool divert, bool rawXY)
 
 void DeviceSession::playHaptic(uint8_t waveform)
 {
-    if (!m_connected || !m_commandProcessor || !m_hapticsDispatch)
+    if (!m_connected || !m_commandProcessor || !m_hapticsDispatch
+        || !m_hapticsRead || !m_hapticConfig.enabled)
         return;
 
     const auto params = m_hapticsDispatch->buildPlay(waveform);

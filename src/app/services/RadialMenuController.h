@@ -43,6 +43,7 @@ signals:
     void itemsChanged();
     void triggered(const logitune::ButtonAction &action);
     void adjustmentRequested(const QString &adjustment, int steps);
+    void hoveredTargetChanged(int index, int childIndex);
     void dismissed();
 
 private:

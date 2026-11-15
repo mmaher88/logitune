@@ -24,6 +24,13 @@ ButtonActionDispatcher::ButtonActionDispatcher(ProfileEngine *profileEngine,
             this, &ButtonActionDispatcher::executeRadialAction);
     connect(&m_radialMenu, &RadialMenuController::adjustmentRequested,
             this, &ButtonActionDispatcher::executeRadialAdjustment);
+    connect(&m_radialMenu, &RadialMenuController::hoveredTargetChanged,
+            this, [this](int index, int) {
+        if (index < 0 || !m_radialDevice)
+            return;
+        if (DeviceSession *session = m_radialDevice->primary())
+            session->playHaptic(0x04);
+    });
     connect(&m_radialMenu, &RadialMenuController::dismissed, this, [this]() {
         m_radialDevice.clear();
         m_radialSerial.clear();
@@ -214,6 +221,7 @@ void ButtonActionDispatcher::executeRadialAction(const ButtonAction &action)
     cancelRadialMenu();
     DeviceSession *session = device ? device->primary() : nullptr;
     if (!session) return;
+    session->playHaptic(0x01);
 
     if (action.type == ButtonAction::SmartShiftToggle) {
         const bool enabled = !session->smartShiftEnabled();
@@ -240,6 +248,8 @@ void ButtonActionDispatcher::executeRadialAction(const ButtonAction &action)
 void ButtonActionDispatcher::executeRadialAdjustment(const QString &adjustment, int steps)
 {
     if (!m_radialDevice || adjustment != QLatin1String("volume")) return;
+    if (DeviceSession *session = m_radialDevice->primary())
+        session->playHaptic(0x04);
     if (steps > 0)
         m_actionExecutor->injectKeystroke(QStringLiteral("VolumeUp"));
     else if (steps < 0)

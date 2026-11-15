@@ -101,8 +101,8 @@ public:
         ControlDescriptor cd;
         cd.controlId         = 0x01A0;
         cd.buttonIndex       = 8;
-        cd.defaultName       = QStringLiteral("Haptic thumb pad");
-        cd.defaultActionType = QStringLiteral("default");
+        cd.defaultName       = QStringLiteral("Haptic button");
+        cd.defaultActionType = QStringLiteral("radial-menu");
         cd.configurable      = true;
         m_controls.append(cd);
     }

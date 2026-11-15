@@ -92,8 +92,11 @@ void RadialMenuController::setHoveredTarget(int index, int childIndex)
     if (index < 0 || childIndex < 0
         || childIndex >= m_config.items.at(index).children.size())
         childIndex = -1;
+    if (m_hoveredIndex == index && m_hoveredChildIndex == childIndex)
+        return;
     m_hoveredIndex = index;
     m_hoveredChildIndex = childIndex;
+    emit hoveredTargetChanged(index, childIndex);
 }
 
 void RadialMenuController::activateHovered()

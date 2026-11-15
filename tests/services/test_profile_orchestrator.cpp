@@ -192,6 +192,30 @@ TEST_F(ProfileOrchestratorFixture, SetupProfileForDeviceSeedsCache) {
     delete physical;
 }
 
+TEST_F(ProfileOrchestratorFixture, SetupProfileSeedsDescriptorActionRingDefault) {
+    m_device.setupMx4Controls();
+    const QString serial = QStringLiteral("seeded-mx4");
+    auto hidraw = std::make_unique<hidpp::HidrawDevice>("/dev/null");
+    auto *physical = new PhysicalDevice(serial);
+    auto *session = new DeviceSession(std::move(hidraw), 0xFF, "Bluetooth",
+                                      nullptr, physical);
+    session->applySimulation(&m_device, serial);
+    physical->attachTransport(session);
+    m_deviceModel->addPhysicalDevice(physical);
+    m_deviceModel->setSelectedIndex(0);
+
+    m_orchestrator->setupProfileForDevice(physical);
+
+    const QString profile = QStandardPaths::writableLocation(
+        QStandardPaths::AppConfigLocation)
+        + QStringLiteral("/devices/") + serial
+        + QStringLiteral("/profiles/default.conf");
+    const Profile seeded = ProfileEngine::loadProfile(profile);
+    EXPECT_EQ(seeded.buttons[8].type, ButtonAction::RadialMenu);
+
+    delete physical;
+}
+
 // --- applyDisplayedChange template ---------------------------------------
 
 TEST_F(ProfileOrchestratorFixture, ApplyDisplayedChangeMutatesCacheAndPushesToUI) {

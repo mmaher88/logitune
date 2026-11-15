@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include <QSignalSpy>
 
 #include "desktop/KDeDesktop.h"
 #include "mocks/MockDesktop.h"
@@ -80,6 +81,23 @@ TEST(RadialMenuController, HeldReleaseActivatesHoveredItem)
     EXPECT_FALSE(controller.visible());
     EXPECT_EQ(fired.type, ButtonAction::Keystroke);
     EXPECT_EQ(fired.payload, QStringLiteral("Ctrl+V"));
+}
+
+TEST(RadialMenuController, HoverSignalOnlyFiresWhenTargetChanges)
+{
+    MockDesktop desktop;
+    desktop.setSupportsActionRing(true);
+    RadialMenuController controller(&desktop);
+    QSignalSpy spy(&controller, &RadialMenuController::hoveredTargetChanged);
+
+    controller.begin(RadialMenuConfig::defaults());
+    controller.setHoveredTarget(0, -1);
+    controller.setHoveredTarget(0, -1);
+    controller.setHoveredTarget(1, -1);
+
+    ASSERT_EQ(spy.count(), 2);
+    EXPECT_EQ(spy.at(0).at(0).toInt(), 0);
+    EXPECT_EQ(spy.at(1).at(0).toInt(), 1);
 }
 
 TEST(RadialMenuController, HeldReleaseOnCentreCancels)
