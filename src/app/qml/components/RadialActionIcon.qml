@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Effects
 
 Item {
     id: root
@@ -11,6 +11,7 @@ Item {
     readonly property string glyph: {
         if (folder) return "folder"
         if (adjustment === "volume") return "volume-2"
+        if (adjustment === "brightness") return "sun"
         var names = {
             "keystroke:Ctrl+C": "copy",
             "keystroke:Ctrl+V": "clipboard-paste",
@@ -45,15 +46,19 @@ Item {
         return "sparkles"
     }
 
-    ToolButton {
+    Image {
+        id: sourceImage
         anchors.fill: parent
-        focusPolicy: Qt.NoFocus
-        hoverEnabled: false
-        background: null
-        display: AbstractButton.IconOnly
-        icon.source: "qrc:/Logitune/qml/assets/actions/" + root.glyph + ".svg"
-        icon.color: root.color
-        icon.width: Math.min(width, height)
-        icon.height: Math.min(width, height)
+        source: "qrc:/Logitune/qml/assets/actions/" + root.glyph + ".svg"
+        sourceSize: Qt.size(width, height)
+        fillMode: Image.PreserveAspectFit
+        visible: false
+    }
+
+    MultiEffect {
+        anchors.fill: parent
+        source: sourceImage
+        colorization: 1
+        colorizationColor: root.color
     }
 }

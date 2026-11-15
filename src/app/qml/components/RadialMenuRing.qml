@@ -159,7 +159,7 @@ Item {
 
     function dragPressedAdjustment(x) {
         var entry = entryAt(pressedIndex, pressedChildIndex)
-        if (!entry || entry.adjustment !== "volume") return false
+        if (!entry || !entry.adjustment) return false
         var steps = Math.trunc((x - adjustmentDragX) / 12)
         if (steps !== 0) {
             adjustmentDragX += steps * 12
@@ -180,7 +180,7 @@ Item {
 
     function adjustHovered(steps) {
         var entry = hoveredEntry()
-        if (!entry || entry.adjustment !== "volume" || steps === 0) return false
+        if (!entry || !entry.adjustment || steps === 0) return false
         adjusted(hoveredIndex, hoveredChildIndex, steps > 0 ? 1 : -1)
         return true
     }
@@ -301,7 +301,7 @@ Item {
 
             Text {
                 visible: entryDelegate.selected
-                    && entryDelegate.modelData.adjustment === "volume"
+                    && entryDelegate.modelData.adjustment
                     && !ring.editing
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: parent.height + 36

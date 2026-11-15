@@ -247,14 +247,18 @@ void ButtonActionDispatcher::executeRadialAction(const ButtonAction &action)
 
 void ButtonActionDispatcher::executeRadialAdjustment(const QString &adjustment, int steps)
 {
-    if (!m_radialDevice || adjustment != QLatin1String("volume")) return;
+    if (!m_radialDevice
+        || (adjustment != QLatin1String("volume")
+            && adjustment != QLatin1String("brightness"))) return;
     if (DeviceSession *session = m_radialDevice->primary())
         session->playHaptic(0x04);
     if (steps > 0)
-        m_actionExecutor->injectKeystroke(QStringLiteral("VolumeUp"));
+        m_actionExecutor->injectKeystroke(adjustment == QLatin1String("brightness")
+            ? QStringLiteral("BrightnessUp") : QStringLiteral("VolumeUp"));
     else if (steps < 0)
-        m_actionExecutor->injectKeystroke(QStringLiteral("VolumeDown"));
-    else
+        m_actionExecutor->injectKeystroke(adjustment == QLatin1String("brightness")
+            ? QStringLiteral("BrightnessDown") : QStringLiteral("VolumeDown"));
+    else if (adjustment == QLatin1String("volume"))
         m_actionExecutor->injectKeystroke(QStringLiteral("Mute"));
 }
 

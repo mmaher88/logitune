@@ -7,6 +7,12 @@
 namespace logitune {
 namespace {
 
+bool supportedAdjustment(const QString &adjustment)
+{
+    return adjustment == QLatin1String("volume")
+        || adjustment == QLatin1String("brightness");
+}
+
 RadialMenuItem fallbackItem(int index)
 {
     const auto defaults = RadialMenuConfig::defaultItems();
@@ -22,7 +28,7 @@ RadialMenuItem cleanLeaf(RadialMenuItem item, int index)
     if (item.label.isEmpty())
         item.label = fallback.label;
     item.adjustment = item.adjustment.trimmed();
-    if (item.adjustment == QLatin1String("volume"))
+    if (supportedAdjustment(item.adjustment))
         item.action = {ButtonAction::Default, {}};
     else if (!item.adjustment.isEmpty()) {
         item.adjustment.clear();
@@ -105,7 +111,7 @@ bool RadialMenuConfig::validItem(const RadialMenuItem &item, bool allowFolder)
         return false;
     if (item.children.isEmpty())
         return item.adjustment.isEmpty() ? validAction(item.action)
-             : item.adjustment == QLatin1String("volume")
+             : supportedAdjustment(item.adjustment)
                 && item.action.type == ButtonAction::Default;
     if (!allowFolder || item.children.size() < 2 || item.children.size() > 8)
         return false;

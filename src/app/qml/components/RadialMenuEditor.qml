@@ -80,7 +80,8 @@ ScrollView {
         var app = findApplication(entry.action)
         catalog.currentIndex = Math.max(0, found)
         actionKind.currentIndex = isFolder(entry) ? 4
-            : entry.adjustment === "volume" ? 5 : found >= 0 ? 0
+            : entry.adjustment === "volume" ? 5
+            : entry.adjustment === "brightness" ? 6 : found >= 0 ? 0
             : app >= 0 ? 2
             : entry.action.indexOf("app-launch:") === 0 ? 3 : 1
         editingChildren = isFolder(entry) ? entry.children.slice() : []
@@ -100,7 +101,8 @@ ScrollView {
         var found = findAction(child.action)
         var app = findApplication(child.action)
         childCatalog.currentIndex = Math.max(0, found)
-        childActionKind.currentIndex = child.adjustment === "volume" ? 4 : found >= 0 ? 0
+        childActionKind.currentIndex = child.adjustment === "volume" ? 4
+            : child.adjustment === "brightness" ? 5 : found >= 0 ? 0
             : app >= 0 ? 2
             : child.action.indexOf("app-launch:") === 0 ? 3 : 1
         childApplicationCatalog.currentIndex = Math.max(0, app)
@@ -227,7 +229,8 @@ ScrollView {
                 Layout.fillWidth: true
                 model: [qsTr("Existing action"), qsTr("Keyboard shortcut"),
                         qsTr("Installed application"), qsTr("Launch command"),
-                        qsTr("Folder"), qsTr("Volume adjustment")]
+                        qsTr("Folder"), qsTr("Volume adjustment"),
+                        qsTr("Brightness adjustment")]
             }
             ComboBox {
                 id: catalog
@@ -342,7 +345,8 @@ ScrollView {
                     text: qsTr("Save")
                     onClicked: {
                         var folder = actionKind.currentIndex === 4
-                        var adjustment = actionKind.currentIndex === 5 ? "volume" : ""
+                        var adjustment = actionKind.currentIndex === 5 ? "volume"
+                            : actionKind.currentIndex === 6 ? "brightness" : ""
                         var action = folder || adjustment.length ? "default" : root.selectedAction(
                             actionKind.currentIndex, catalog.currentIndex,
                             applicationCatalog.currentIndex, payloadField.text)
@@ -384,7 +388,7 @@ ScrollView {
                 Layout.fillWidth: true
                 model: [qsTr("Existing action"), qsTr("Keyboard shortcut"),
                         qsTr("Installed application"), qsTr("Launch command"),
-                        qsTr("Volume adjustment")]
+                        qsTr("Volume adjustment"), qsTr("Brightness adjustment")]
             }
             ComboBox {
                 id: childCatalog
@@ -460,7 +464,8 @@ ScrollView {
                     text: qsTr("Save")
                     onClicked: {
                         var label = childLabelField.text.trim()
-                        var adjustment = childActionKind.currentIndex === 4 ? "volume" : ""
+                        var adjustment = childActionKind.currentIndex === 4 ? "volume"
+                            : childActionKind.currentIndex === 5 ? "brightness" : ""
                         var action = adjustment.length ? "default" : root.selectedAction(
                             childActionKind.currentIndex, childCatalog.currentIndex,
                             childApplicationCatalog.currentIndex, childPayloadField.text)

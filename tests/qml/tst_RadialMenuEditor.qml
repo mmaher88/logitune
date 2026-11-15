@@ -48,6 +48,30 @@ TestCase {
         compare(icon.glyph, "circle-off")
         icon.folder = true
         compare(icon.glyph, "folder")
+        icon.folder = false
+        icon.adjustment = "brightness"
+        compare(icon.glyph, "sun")
+    }
+
+    function test_iconRendersTintedPixels() {
+        var icon = createTemporaryObject(iconComponent, this, {
+            action: "keystroke:Ctrl+C",
+            color: "#ff00ff",
+            width: 48,
+            height: 48
+        })
+        verify(icon)
+        waitForRendering(icon)
+        var image = grabImage(icon)
+        var tintedPixels = 0
+        for (var y = 0; y < image.height; ++y) {
+            for (var x = 0; x < image.width; ++x) {
+                var pixel = image.pixel(x, y)
+                if (pixel.a > 0.1 && pixel.r > 0.8 && pixel.b > 0.8)
+                    ++tintedPixels
+            }
+        }
+        verify(tintedPixels > 20)
     }
 
     function test_fullPageEditorInstantiates() {
@@ -212,5 +236,24 @@ TestCase {
                                          {action: "default", adjustment: "volume"})
         verify(icon)
         compare(icon.glyph, "volume-2")
+    }
+
+    function test_brightnessAdjustmentUsesTypedSignal() {
+        var ring = createTemporaryObject(ringComponent, this)
+        verify(ring)
+        ring.entries = [
+            {label: "Brightness", action: "default", adjustment: "brightness"},
+            {label: "Paste", action: "keystroke:Ctrl+V"}
+        ]
+        ring.updateHover(200, 90)
+        var emitted = false
+        ring.adjusted.connect(function(index, child, steps) {
+            compare(index, 0)
+            compare(child, -1)
+            compare(steps, 1)
+            emitted = true
+        })
+        verify(ring.adjustHovered(120))
+        verify(emitted)
     }
 }

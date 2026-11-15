@@ -191,3 +191,18 @@ TEST(RadialMenuConfig, RejectsUnknownAdjustment)
                        QStringLiteral("sh -c anything")};
     EXPECT_FALSE(config.isValid());
 }
+
+TEST(RadialMenuConfig, BrightnessAdjustmentRoundTripsWithoutShellCommands)
+{
+    QTemporaryDir dir;
+    ASSERT_TRUE(dir.isValid());
+    QSettings settings(dir.filePath(QStringLiteral("profile.conf")), QSettings::IniFormat);
+    RadialMenuConfig config;
+    config.items[0] = {QStringLiteral("Brightness"), {ButtonAction::Default, {}}, {},
+                       QStringLiteral("brightness")};
+
+    ASSERT_TRUE(config.isValid());
+    config.save(settings);
+    settings.sync();
+    EXPECT_EQ(RadialMenuConfig::load(settings).items.at(0), config.items.at(0));
+}
