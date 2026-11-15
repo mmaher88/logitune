@@ -23,10 +23,11 @@ RadialMenuController::RadialMenuController(IDesktopIntegration *desktop, QObject
             [this](int requestId, const QPoint &position, const QRect &screenGeometry,
                    const QPoint &cursorPosition) {
         if (!m_active || requestId != m_requestId) return;
-        Q_UNUSED(position)
         m_overlayPosition = screenGeometry.topLeft();
         m_screenGeometry = screenGeometry;
         m_cursorPosition = cursorPosition;
+        m_hubPosition = position - screenGeometry.topLeft()
+            + QPoint(m_requestedExtent / 2, m_requestedExtent / 2);
         if (m_window) {
             m_window->resize(screenGeometry.size());
             if (QScreen *screen = QGuiApplication::screenAt(cursorPosition))
@@ -100,9 +101,10 @@ void RadialMenuController::begin(const RadialMenuConfig &config)
     m_active = true;
     emit itemsChanged();
     ++m_requestId;
+    m_requestedExtent = qRound(kOverlaySize * ringScale());
+    const QPoint anchor(m_requestedExtent / 2, m_requestedExtent / 2);
     m_desktop->requestActionRingPlacement(
-        m_requestId, QSize(kOverlaySize, kOverlaySize),
-        QPoint(kOverlaySize / 2, kOverlaySize / 2));
+        m_requestId, QSize(m_requestedExtent, m_requestedExtent), anchor);
 }
 
 void RadialMenuController::setHoveredTarget(int index, int childIndex)

@@ -35,7 +35,7 @@ public:
     QRect screenGeometry() const { return m_screenGeometry; }
     QPoint overlayPosition() const { return m_overlayPosition; }
     QPoint cursorPosition() const { return m_cursorPosition; }
-    QPoint hubPosition() const { return m_cursorPosition - m_screenGeometry.topLeft(); }
+    QPoint hubPosition() const { return m_hubPosition; }
     int sizeIndex() const { return m_sizeIndex; }
     qreal ringScale() const;
     int adjustmentIndex() const { return m_adjustmentIndex; }
@@ -69,6 +69,7 @@ private:
     QRect m_screenGeometry;
     QPoint m_overlayPosition;
     QPoint m_cursorPosition;
+    QPoint m_hubPosition;
     int m_requestId = 0;
     int m_hoveredIndex = -2;
     int m_hoveredChildIndex = -1;
@@ -76,6 +77,7 @@ private:
     int m_adjustmentIndex = -1;
     int m_adjustmentChildIndex = -1;
     int m_adjustmentSteps = 0;
+    int m_requestedExtent = kOverlaySize;
     bool m_active = false;
     bool m_visible = false;
     bool m_layerShell = false;

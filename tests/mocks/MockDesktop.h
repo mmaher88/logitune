@@ -78,6 +78,8 @@ public:
     void setAutoCompletePlacement(bool enabled) { m_autoCompletePlacement = enabled; }
     int lastPlacementRequest() const { return m_lastPlacementRequest; }
     int lastCancelledRequest() const { return m_lastCancelledRequest; }
+    QSize lastWindowSize() const { return m_lastWindowSize; }
+    QPoint lastAnchor() const { return m_lastAnchor; }
 
 private:
     QVariantList m_runningApps;

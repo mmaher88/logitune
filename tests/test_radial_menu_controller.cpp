@@ -53,7 +53,14 @@ TEST(RadialMenuController, OpensOnlyAfterDesktopPlacementCompletes)
     EXPECT_TRUE(controller.visible());
     EXPECT_EQ(controller.overlayPosition(), QPoint(0, 0));
     EXPECT_EQ(controller.cursorPosition(), QPoint(200, 185));
-    EXPECT_EQ(controller.hubPosition(), QPoint(200, 185));
+    EXPECT_EQ(controller.hubPosition(),
+              QPoint(10, 20) + desktop.lastAnchor());
+    EXPECT_EQ(desktop.lastWindowSize(),
+              QSize(qRound(520 * controller.ringScale()),
+                    qRound(520 * controller.ringScale())));
+    EXPECT_EQ(desktop.lastAnchor(),
+              QPoint(desktop.lastWindowSize().width() / 2,
+                     desktop.lastWindowSize().height() / 2));
 }
 
 TEST(RadialMenuController, UsesScreenLocalHubOnOffsetScreen)
@@ -69,7 +76,8 @@ TEST(RadialMenuController, UsesScreenLocalHubOnOffsetScreen)
                                           QPoint(-1200, 340));
 
     EXPECT_EQ(controller.overlayPosition(), QPoint(-1920, 0));
-    EXPECT_EQ(controller.hubPosition(), QPoint(720, 340));
+    EXPECT_EQ(controller.hubPosition(),
+              QPoint(620, 20) + desktop.lastAnchor());
 }
 
 TEST(RadialMenuController, ActivationClosesBeforeEmittingAction)

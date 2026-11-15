@@ -111,7 +111,7 @@ Item {
                             anchors.centerIn: parent
                             readonly property real previewExtent: Math.min(parent.width,
                                                                            parent.height, 520)
-                            width: previewExtent / Math.max(1, sizeScale)
+                            width: previewExtent / 1.15
                             height: width
                             entries: DeviceModel.radialItems
                             editing: true
