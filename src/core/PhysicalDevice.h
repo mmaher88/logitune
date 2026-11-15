@@ -58,6 +58,15 @@ public:
     int dpiStep() const;
     bool smartShiftEnabled() const;
     int smartShiftThreshold() const;
+    bool hapticsSupported() const;
+    bool hapticsEnabled() const;
+    int hapticsLevel() const;
+    bool hapticsFourLevelsOnly() const;
+    bool panelForceSupported() const;
+    int panelForce() const;
+    int panelForceMin() const;
+    int panelForceMax() const;
+    int panelForceDefault() const;
     bool scrollHiRes() const;
     bool scrollInvert() const;
     bool scrollRatchet() const;
@@ -96,6 +105,7 @@ signals:
     void scrollConfigChanged();
     void thumbWheelModeChanged();
     void currentDPIChanged();
+    void panelSettingsChanged();
 
 private:
     void promoteBest();

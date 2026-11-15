@@ -176,4 +176,9 @@ TEST_F(PhysicalDeviceTest, DisconnectedDelegatorsReturnDefaults) {
     EXPECT_EQ(pd.batteryLevel(), 0);
     EXPECT_FALSE(pd.batteryCharging());
     EXPECT_EQ(pd.descriptor(), nullptr);
+    EXPECT_FALSE(pd.hapticsSupported());
+    EXPECT_FALSE(pd.hapticsEnabled());
+    EXPECT_EQ(pd.hapticsLevel(), 0);
+    EXPECT_FALSE(pd.panelForceSupported());
+    EXPECT_EQ(pd.panelForce(), 0);
 }

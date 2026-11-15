@@ -7,6 +7,8 @@
 #include "hidpp/capabilities/BatteryCapability.h"
 #include "hidpp/capabilities/SmartShiftCapability.h"
 #include "hidpp/capabilities/ReprogControlsCapability.h"
+#include "hidpp/capabilities/HapticsCapability.h"
+#include "hidpp/capabilities/ForceSensingCapability.h"
 #include <QObject>
 #include <QSocketNotifier>
 #include <QTimer>
@@ -53,6 +55,15 @@ public:
     int dpiStep() const;
     bool smartShiftEnabled() const;
     int smartShiftThreshold() const;
+    bool hapticsSupported() const { return m_hapticsRead; }
+    bool hapticsEnabled() const { return m_hapticConfig.enabled; }
+    int hapticsLevel() const { return m_hapticConfig.level; }
+    bool hapticsFourLevelsOnly() const { return m_hapticConfig.fourLevelsOnly; }
+    bool panelForceSupported() const { return m_panelForceRead && m_panelForceInfo.changeable; }
+    int panelForce() const { return m_panelForce; }
+    int panelForceMin() const { return m_panelForceInfo.minForce; }
+    int panelForceMax() const { return m_panelForceInfo.maxForce; }
+    int panelForceDefault() const { return m_panelForceInfo.defaultForce; }
     bool scrollHiRes() const;
     bool scrollInvert() const;
     bool scrollRatchet() const;
@@ -85,6 +96,9 @@ public:
     void setSmartShift(bool enabled, int threshold);
     void setScrollConfig(bool hiRes, bool invert);
     void divertButton(uint16_t controlId, bool divert, bool rawXY = false);
+    void playHaptic(uint8_t waveform);
+    void setHaptics(bool enabled, int level);
+    void setPanelForce(int force);
     void setThumbWheelMode(const QString &mode, bool invert = false);
     void flushCommandProcessor();
     void touchResponseTime();
@@ -124,6 +138,7 @@ signals:
     void currentDPIChanged();
     void scrollConfigChanged();
     void thumbWheelModeChanged();
+    void panelSettingsChanged();
     void divertedButtonPressed(uint16_t controlId, bool pressed);
     void gestureRawXY(int16_t dx, int16_t dy);
     void thumbWheelRotation(int delta);
@@ -136,6 +151,9 @@ public:
 private:
     void checkSleepWake();
     bool isDirectDevice(uint16_t pid) const;
+    void applyStoredPanelSettings();
+    void applyHaptics(bool enabled, int level, bool persist);
+    void applyPanelForce(int force, bool persist);
 
     DeviceRegistry *m_registry = nullptr;
     const IDevice *m_activeDevice = nullptr;
@@ -148,6 +166,8 @@ private:
     std::optional<hidpp::capabilities::BatteryVariant>         m_batteryDispatch;
     std::optional<hidpp::capabilities::SmartShiftVariant>      m_smartShiftDispatch;
     std::optional<hidpp::capabilities::ReprogControlsVariant>  m_reprogControlsDispatch;
+    std::optional<hidpp::capabilities::HapticsVariant>         m_hapticsDispatch;
+    std::optional<hidpp::capabilities::ForceSensingVariant>    m_forceSensingDispatch;
 
     QTimer *m_reconnectTimer = nullptr;
     QTimer *m_batteryPollTimer = nullptr;
@@ -171,6 +191,11 @@ private:
     int m_dpiStep = 50;
     bool m_smartShiftEnabled = false;
     int m_smartShiftThreshold = 0;
+    hidpp::capabilities::HapticConfig m_hapticConfig;
+    bool m_hapticsRead = false;
+    hidpp::capabilities::ForceButtonInfo m_panelForceInfo;
+    int m_panelForce = 0;
+    bool m_panelForceRead = false;
     bool m_scrollHiRes = false;
     bool m_scrollInvert = false;
     bool m_scrollRatchet = true;

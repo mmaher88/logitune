@@ -1,4 +1,5 @@
 #include "DeviceSession.h"
+#include "PanelSettings.h"
 #include "DeviceRegistry.h"
 #include "interfaces/IDevice.h"
 #include "hidpp/features/Battery.h"
@@ -287,6 +288,10 @@ void DeviceSession::enumerateAndSetup()
                                    m_features.get(), hidpp::capabilities::kSmartShiftVariants);
     m_reprogControlsDispatch = hidpp::capabilities::resolveCapability(
                                    m_features.get(), hidpp::capabilities::kReprogControlsVariants);
+    m_hapticsDispatch        = hidpp::capabilities::resolveCapability(
+                                   m_features.get(), hidpp::capabilities::kHapticsVariants);
+    m_forceSensingDispatch   = hidpp::capabilities::resolveCapability(
+                                   m_features.get(), hidpp::capabilities::kForceSensingVariants);
     if (m_reprogControlsDispatch) {
         qCDebug(lcDevice) << "ReprogControls: feature="
                           << Qt::hex << static_cast<uint16_t>(m_reprogControlsDispatch->feature)
@@ -353,6 +358,47 @@ void DeviceSession::enumerateAndSetup()
                               << "autoDisengage=" << m_smartShiftThreshold;
         }
     }
+
+    // Read the haptic thumb panel configuration. Support stays false if the
+    // feature exists but does not answer, so the UI never presents stale data.
+    m_hapticsRead = false;
+    if (m_hapticsDispatch) {
+        auto resp = m_features->call(m_transport.get(), m_deviceIndex,
+                                     m_hapticsDispatch->feature,
+                                     m_hapticsDispatch->getConfigFn);
+        if (resp.has_value()) {
+            m_hapticConfig = m_hapticsDispatch->parseConfig(*resp);
+            m_hapticsRead = true;
+            qCDebug(lcDevice) << "haptics: enabled=" << m_hapticConfig.enabled
+                              << "level=" << m_hapticConfig.level
+                              << "fourLevelsOnly=" << m_hapticConfig.fourLevelsOnly;
+        }
+    }
+
+    // Button zero is the MX Master 4 force-sensing thumb panel.
+    m_panelForceRead = false;
+    if (m_forceSensingDispatch) {
+        const std::array<uint8_t, 1> firstButton{0x00};
+        auto infoResp = m_features->call(m_transport.get(), m_deviceIndex,
+                                         m_forceSensingDispatch->feature,
+                                         m_forceSensingDispatch->infoFn,
+                                         firstButton);
+        auto currentResp = m_features->call(m_transport.get(), m_deviceIndex,
+                                            m_forceSensingDispatch->feature,
+                                            m_forceSensingDispatch->currentFn,
+                                            firstButton);
+        if (infoResp.has_value() && currentResp.has_value()) {
+            m_panelForceInfo = m_forceSensingDispatch->parseInfo(*infoResp);
+            m_panelForce = m_forceSensingDispatch->parseCurrent(*currentResp);
+            m_panelForceRead = true;
+            qCDebug(lcDevice) << "panel force:" << m_panelForce
+                              << "range" << m_panelForceInfo.minForce
+                              << "-" << m_panelForceInfo.maxForce
+                              << "default" << m_panelForceInfo.defaultForce
+                              << "changeable" << m_panelForceInfo.changeable;
+        }
+    }
+    emit panelSettingsChanged();
 
     // Read scroll wheel config
     if (m_features->hasFeature(hidpp::FeatureId::HiResWheel)) {
@@ -506,6 +552,10 @@ void DeviceSession::enumerateAndSetup()
     }
     m_batteryPollTimer->start();
 
+    // The path is derived from this session's serial, never from UI selection.
+    // Reconnect and wake re-enumeration therefore restore each mouse independently.
+    applyStoredPanelSettings();
+
     emit setupComplete();
 }
 
@@ -550,6 +600,10 @@ void DeviceSession::disconnectCleanup()
     m_batteryDispatch.reset();
     m_smartShiftDispatch.reset();
     m_reprogControlsDispatch.reset();
+    m_hapticsDispatch.reset();
+    m_forceSensingDispatch.reset();
+    m_hapticsRead = false;
+    m_panelForceRead = false;
     m_features.reset();
     m_transport.reset();
     m_device.reset();
@@ -850,6 +904,82 @@ void DeviceSession::divertButton(uint16_t controlId, bool divert, bool rawXY)
                             std::span<const uint8_t>(params));
     qCDebug(lcDevice) << "button" << Qt::hex << controlId
                       << (divert ? "diverted" : "undiverted") << (rawXY ? "+rawXY" : "");
+}
+
+void DeviceSession::playHaptic(uint8_t waveform)
+{
+    if (!m_connected || !m_commandProcessor || !m_hapticsDispatch)
+        return;
+
+    const auto params = m_hapticsDispatch->buildPlay(waveform);
+    m_commandProcessor->enqueue(m_hapticsDispatch->feature,
+                                m_hapticsDispatch->playFn,
+                                std::span<const uint8_t>(params));
+}
+
+void DeviceSession::setHaptics(bool enabled, int level)
+{
+    applyHaptics(enabled, level, true);
+}
+
+void DeviceSession::applyHaptics(bool enabled, int level, bool persist)
+{
+    if (!m_connected || !m_commandProcessor || !m_hapticsDispatch || !m_hapticsRead)
+        return;
+
+    level = qBound(0, level, 100);
+    if (m_hapticConfig.fourLevelsOnly)
+        level = qBound(25, ((level + 12) / 25) * 25, 100);
+
+    m_hapticConfig.enabled = enabled;
+    m_hapticConfig.level = level;
+    emit panelSettingsChanged();
+
+    const auto params = m_hapticsDispatch->buildSetConfig(enabled, level);
+    m_commandProcessor->enqueue(m_hapticsDispatch->feature,
+                                m_hapticsDispatch->setConfigFn,
+                                std::span<const uint8_t>(params));
+    if (persist)
+        saveHaptics(panelSettingsPath(m_deviceSerial), enabled, level);
+}
+
+void DeviceSession::setPanelForce(int force)
+{
+    applyPanelForce(force, true);
+}
+
+void DeviceSession::applyPanelForce(int force, bool persist)
+{
+    if (!m_connected || !m_commandProcessor || !m_forceSensingDispatch || !panelForceSupported())
+        return;
+
+    force = qBound(m_panelForceInfo.minForce, force, m_panelForceInfo.maxForce);
+    m_panelForce = force;
+    emit panelSettingsChanged();
+
+    const auto params = m_forceSensingDispatch->buildSet(0, force);
+    m_commandProcessor->enqueue(m_forceSensingDispatch->feature,
+                                m_forceSensingDispatch->setFn,
+                                std::span<const uint8_t>(params));
+    if (persist)
+        savePanelForce(panelSettingsPath(m_deviceSerial), force);
+}
+
+void DeviceSession::applyStoredPanelSettings()
+{
+    if (m_deviceSerial.isEmpty())
+        return;
+
+    const auto stored = loadPanelSettings(panelSettingsPath(m_deviceSerial));
+    if (hapticsSupported() && stored.hapticsLevel.has_value()) {
+        const bool enabled = stored.hapticsEnabled.value_or(true);
+        if (enabled != m_hapticConfig.enabled || *stored.hapticsLevel != m_hapticConfig.level)
+            applyHaptics(enabled, *stored.hapticsLevel, false);
+    }
+    if (panelForceSupported() && stored.panelForce.has_value()
+        && *stored.panelForce != m_panelForce) {
+        applyPanelForce(*stored.panelForce, false);
+    }
 }
 
 QString DeviceSession::thumbWheelMode() const { return m_thumbWheelMode; }

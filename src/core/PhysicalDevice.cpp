@@ -117,6 +117,11 @@ void PhysicalDevice::connectSessionSignals(DeviceSession *session)
         emit currentDPIChanged();
         emit stateChanged();
     });
+    connect(session, &DeviceSession::panelSettingsChanged, this,
+            [this]() {
+        emit panelSettingsChanged();
+        emit stateChanged();
+    });
 
     // Forwarded input events.
     connect(session, &DeviceSession::gestureRawXY,
@@ -189,6 +194,51 @@ bool PhysicalDevice::smartShiftEnabled() const
 int PhysicalDevice::smartShiftThreshold() const
 {
     return m_primary ? m_primary->smartShiftThreshold() : 0;
+}
+
+bool PhysicalDevice::hapticsSupported() const
+{
+    return m_primary && m_primary->hapticsSupported();
+}
+
+bool PhysicalDevice::hapticsEnabled() const
+{
+    return m_primary && m_primary->hapticsEnabled();
+}
+
+int PhysicalDevice::hapticsLevel() const
+{
+    return m_primary ? m_primary->hapticsLevel() : 0;
+}
+
+bool PhysicalDevice::hapticsFourLevelsOnly() const
+{
+    return m_primary && m_primary->hapticsFourLevelsOnly();
+}
+
+bool PhysicalDevice::panelForceSupported() const
+{
+    return m_primary && m_primary->panelForceSupported();
+}
+
+int PhysicalDevice::panelForce() const
+{
+    return m_primary ? m_primary->panelForce() : 0;
+}
+
+int PhysicalDevice::panelForceMin() const
+{
+    return m_primary ? m_primary->panelForceMin() : 0;
+}
+
+int PhysicalDevice::panelForceMax() const
+{
+    return m_primary ? m_primary->panelForceMax() : 0;
+}
+
+int PhysicalDevice::panelForceDefault() const
+{
+    return m_primary ? m_primary->panelForceDefault() : 0;
 }
 
 bool PhysicalDevice::scrollHiRes() const

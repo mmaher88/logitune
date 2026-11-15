@@ -43,6 +43,11 @@ TEST_F(DeviceSessionTest, InitialStateDefaults) {
     EXPECT_EQ(session->dpiStep(), 50);
     EXPECT_TRUE(session->smartShiftEnabled() == false);
     EXPECT_EQ(session->smartShiftThreshold(), 0);
+    EXPECT_FALSE(session->hapticsSupported());
+    EXPECT_FALSE(session->hapticsEnabled());
+    EXPECT_EQ(session->hapticsLevel(), 0);
+    EXPECT_FALSE(session->panelForceSupported());
+    EXPECT_EQ(session->panelForce(), 0);
     EXPECT_FALSE(session->scrollHiRes());
     EXPECT_FALSE(session->scrollInvert());
     EXPECT_TRUE(session->scrollRatchet());
@@ -158,6 +163,20 @@ TEST_F(DeviceSessionTest, DivertButtonSkipsWhenNotConnected) {
     auto session = makeSession();
     session->divertButton(0x0050, true);
     // No crash, no assertion — just a no-op
+}
+
+TEST_F(DeviceSessionTest, PanelCommandsSkipWhenUnsupported) {
+    auto session = makeSession();
+    QSignalSpy spy(session.get(), &DeviceSession::panelSettingsChanged);
+
+    session->setConnectedForTest(true);
+    session->setHaptics(true, 75);
+    session->setPanelForce(4800);
+    session->playHaptic(1);
+
+    EXPECT_EQ(spy.count(), 0);
+    EXPECT_FALSE(session->hapticsSupported());
+    EXPECT_FALSE(session->panelForceSupported());
 }
 
 TEST_F(DeviceSessionTest, FlushCommandProcessorWhenEmpty) {
