@@ -49,6 +49,7 @@ add_executable(logitune-tests
     test_json_device.cpp
     test_device_fetcher.cpp
     test_dpi_cycle_ring.cpp
+    test_panel_capabilities.cpp
     test_autostart_desktop.cpp
     test_distro_detector.cpp
     core/actions/test_action_preset.cpp

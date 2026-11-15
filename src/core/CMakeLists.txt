@@ -21,6 +21,8 @@ target_sources(logitune-core PRIVATE
     hidpp/capabilities/BatteryCapability.cpp
     hidpp/capabilities/SmartShiftCapability.cpp
     hidpp/capabilities/ReprogControlsCapability.cpp
+    hidpp/capabilities/HapticsCapability.cpp
+    hidpp/capabilities/ForceSensingCapability.cpp
     ProfileEngine.cpp
     RadialMenuConfig.cpp
     ActionExecutor.cpp
