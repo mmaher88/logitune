@@ -270,6 +270,27 @@ TEST_F(DeviceModelTest, SaveRadialMenuRejectsRecursiveEntryWithoutMutation) {
     EXPECT_EQ(model.radialMenuConfig().items, before.items);
 }
 
+TEST_F(DeviceModelTest, SaveRadialMenuAcceptsOneLevelFolder) {
+    const QVariantList children{
+        QVariantMap{{QStringLiteral("label"), QStringLiteral("Copy")},
+                    {QStringLiteral("action"), QStringLiteral("keystroke:Ctrl+C")}},
+        QVariantMap{{QStringLiteral("label"), QStringLiteral("Paste")},
+                    {QStringLiteral("action"), QStringLiteral("keystroke:Ctrl+V")}},
+    };
+    const QVariantList items{
+        QVariantMap{{QStringLiteral("label"), QStringLiteral("Clipboard")},
+                    {QStringLiteral("action"), QStringLiteral("default")},
+                    {QStringLiteral("children"), children}},
+        QVariantMap{{QStringLiteral("label"), QStringLiteral("Mute")},
+                    {QStringLiteral("action"), QStringLiteral("media:Mute")}},
+    };
+
+    ASSERT_TRUE(model.saveRadialMenu(items));
+    ASSERT_EQ(model.radialMenuConfig().items.at(0).children.size(), 2);
+    const QVariantMap folder = model.radialItems().at(0).toMap();
+    EXPECT_EQ(folder.value(QStringLiteral("children")).toList().size(), 2);
+}
+
 // ---------------------------------------------------------------------------
 // Fixture with a fake-connected PhysicalDevice, so addPhysicalDevice's
 // per-property relay hooks fire. The session is never driven through HID++

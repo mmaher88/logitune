@@ -15,6 +15,35 @@ RadialMenuItem fallbackItem(int index)
     return {QStringLiteral("Action %1").arg(index + 1), {ButtonAction::Default, {}}};
 }
 
+RadialMenuItem cleanLeaf(RadialMenuItem item, int index)
+{
+    const RadialMenuItem fallback = fallbackItem(index);
+    item.label = item.label.trimmed();
+    if (item.label.isEmpty())
+        item.label = fallback.label;
+    if (!item.children.isEmpty() || !RadialMenuConfig::validAction(item.action))
+        item.action = fallback.action;
+    item.children.clear();
+    return item;
+}
+
+RadialMenuItem cleanItem(RadialMenuItem item, int index)
+{
+    if (item.children.isEmpty())
+        return cleanLeaf(std::move(item), index);
+
+    item.label = item.label.trimmed();
+    if (item.label.isEmpty())
+        item.label = fallbackItem(index).label;
+    if (item.children.size() < 2 || item.children.size() > 8)
+        return cleanLeaf(fallbackItem(index), index);
+
+    item.action = {ButtonAction::Default, {}};
+    for (int childIndex = 0; childIndex < item.children.size(); ++childIndex)
+        item.children[childIndex] = cleanLeaf(item.children.at(childIndex), childIndex);
+    return item;
+}
+
 } // namespace
 
 QList<RadialMenuItem> RadialMenuConfig::defaultItems()
@@ -59,7 +88,21 @@ bool RadialMenuConfig::isValid() const
     if (items.size() < 2 || items.size() > 8)
         return false;
     return std::all_of(items.cbegin(), items.cend(), [](const RadialMenuItem &item) {
-        return !item.label.trimmed().isEmpty() && validAction(item.action);
+        return validItem(item);
+    });
+}
+
+bool RadialMenuConfig::validItem(const RadialMenuItem &item, bool allowFolder)
+{
+    if (item.label.trimmed().isEmpty())
+        return false;
+    if (item.children.isEmpty())
+        return validAction(item.action);
+    if (!allowFolder || item.children.size() < 2 || item.children.size() > 8)
+        return false;
+    return std::all_of(item.children.cbegin(), item.children.cend(),
+                       [](const RadialMenuItem &child) {
+        return validItem(child, false);
     });
 }
 
@@ -86,13 +129,43 @@ RadialMenuConfig RadialMenuConfig::load(QSettings &settings)
         if (label.isEmpty())
             label = fallbackEntry.label;
 
-        const QString serialized = settings.value(
-            prefix + QStringLiteral("action"), fallbackEntry.action.serialize()).toString();
-        ButtonAction action = ButtonAction::parse(serialized);
-        if (action.serialize() != serialized || !validAction(action))
-            action = fallbackEntry.action;
+        if (settings.value(prefix + QStringLiteral("type")).toString()
+            == QLatin1String("folder")) {
+            bool childCountOk = false;
+            const int childCount = settings.value(prefix + QStringLiteral("childCount"))
+                                       .toInt(&childCountOk);
+            if (!childCountOk || childCount < 2 || childCount > 8) {
+                result.items.append({label, fallbackEntry.action});
+                continue;
+            }
 
-        result.items.append({label, action});
+            QList<RadialMenuItem> children;
+            children.reserve(childCount);
+            for (int childIndex = 0; childIndex < childCount; ++childIndex) {
+                const RadialMenuItem fallbackChild = fallbackItem(childIndex);
+                const QString childPrefix = prefix + QStringLiteral("Children/%1/")
+                                                    .arg(childIndex);
+                QString childLabel = settings.value(
+                    childPrefix + QStringLiteral("label"), fallbackChild.label)
+                                         .toString().trimmed();
+                if (childLabel.isEmpty()) childLabel = fallbackChild.label;
+                const QString serialized = settings.value(
+                    childPrefix + QStringLiteral("action"),
+                    fallbackChild.action.serialize()).toString();
+                ButtonAction action = ButtonAction::parse(serialized);
+                if (action.serialize() != serialized || !validAction(action))
+                    action = fallbackChild.action;
+                children.append({childLabel, action});
+            }
+            result.items.append({label, {ButtonAction::Default, {}}, children});
+        } else {
+            const QString serialized = settings.value(
+                prefix + QStringLiteral("action"), fallbackEntry.action.serialize()).toString();
+            ButtonAction action = ButtonAction::parse(serialized);
+            if (action.serialize() != serialized || !validAction(action))
+                action = fallbackEntry.action;
+            result.items.append({label, action});
+        }
     }
     return result;
 }
@@ -103,22 +176,31 @@ void RadialMenuConfig::save(QSettings &settings) const
     if (clean.items.size() < 2 || clean.items.size() > 8)
         clean = defaults();
     else {
-        for (int i = 0; i < clean.items.size(); ++i) {
-            const RadialMenuItem fallback = fallbackItem(i);
-            clean.items[i].label = clean.items[i].label.trimmed();
-            if (clean.items[i].label.isEmpty())
-                clean.items[i].label = fallback.label;
-            if (!validAction(clean.items[i].action))
-                clean.items[i].action = fallback.action;
-        }
+        for (int i = 0; i < clean.items.size(); ++i)
+            clean.items[i] = cleanItem(clean.items.at(i), i);
     }
     settings.remove(QStringLiteral("ActionRing"));
     settings.setValue(QStringLiteral("ActionRing/count"), clean.items.size());
     for (int i = 0; i < clean.items.size(); ++i) {
         const QString prefix = QStringLiteral("ActionRing/Items/%1/").arg(i);
         settings.setValue(prefix + QStringLiteral("label"), clean.items.at(i).label);
-        settings.setValue(prefix + QStringLiteral("action"),
-                          clean.items.at(i).action.serialize());
+        if (clean.items.at(i).isFolder()) {
+            settings.setValue(prefix + QStringLiteral("type"), QStringLiteral("folder"));
+            settings.setValue(prefix + QStringLiteral("childCount"),
+                              clean.items.at(i).children.size());
+            for (int childIndex = 0;
+                 childIndex < clean.items.at(i).children.size(); ++childIndex) {
+                const RadialMenuItem &child = clean.items.at(i).children.at(childIndex);
+                const QString childPrefix = prefix + QStringLiteral("Children/%1/")
+                                                    .arg(childIndex);
+                settings.setValue(childPrefix + QStringLiteral("label"), child.label);
+                settings.setValue(childPrefix + QStringLiteral("action"),
+                                  child.action.serialize());
+            }
+        } else {
+            settings.setValue(prefix + QStringLiteral("action"),
+                              clean.items.at(i).action.serialize());
+        }
     }
 }
 

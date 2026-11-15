@@ -793,14 +793,25 @@ void DeviceModel::setThumbWheelInvert(bool invert)
 
 QVariantList DeviceModel::radialItems() const
 {
-    QVariantList result;
-    result.reserve(m_radialMenu.items.size());
-    for (const RadialMenuItem &item : m_radialMenu.items) {
-        result.append(QVariantMap{
+    const auto toVariant = [](const RadialMenuItem &item) {
+        QVariantList children;
+        children.reserve(item.children.size());
+        for (const RadialMenuItem &child : item.children) {
+            children.append(QVariantMap{
+                {QStringLiteral("label"), child.label},
+                {QStringLiteral("action"), child.action.serialize()},
+            });
+        }
+        return QVariantMap{
             {QStringLiteral("label"), item.label},
             {QStringLiteral("action"), item.action.serialize()},
-        });
-    }
+            {QStringLiteral("children"), children},
+        };
+    };
+    QVariantList result;
+    result.reserve(m_radialMenu.items.size());
+    for (const RadialMenuItem &item : m_radialMenu.items)
+        result.append(toVariant(item));
     return result;
 }
 
@@ -819,12 +830,32 @@ bool DeviceModel::saveRadialMenu(const QVariantList &items)
     for (const QVariant &value : items) {
         const QVariantMap map = value.toMap();
         const QString label = map.value(QStringLiteral("label")).toString().trimmed();
-        const QString serialized = map.value(QStringLiteral("action")).toString();
-        const ButtonAction action = ButtonAction::parse(serialized);
-        if (label.isEmpty() || action.serialize() != serialized
-            || !RadialMenuConfig::validAction(action))
-            return false;
-        config.items.append({label, action});
+        const QVariantList childValues = map.value(QStringLiteral("children")).toList();
+        if (!childValues.isEmpty()) {
+            QList<RadialMenuItem> children;
+            children.reserve(childValues.size());
+            for (const QVariant &childValue : childValues) {
+                const QVariantMap childMap = childValue.toMap();
+                const QString childLabel = childMap.value(QStringLiteral("label"))
+                                               .toString().trimmed();
+                const QString serialized = childMap.value(QStringLiteral("action"))
+                                               .toString();
+                const ButtonAction action = ButtonAction::parse(serialized);
+                if (childLabel.isEmpty() || action.serialize() != serialized
+                    || !RadialMenuConfig::validAction(action)
+                    || !childMap.value(QStringLiteral("children")).toList().isEmpty())
+                    return false;
+                children.append({childLabel, action});
+            }
+            config.items.append({label, {ButtonAction::Default, {}}, children});
+        } else {
+            const QString serialized = map.value(QStringLiteral("action")).toString();
+            const ButtonAction action = ButtonAction::parse(serialized);
+            if (label.isEmpty() || action.serialize() != serialized
+                || !RadialMenuConfig::validAction(action))
+                return false;
+            config.items.append({label, action});
+        }
     }
 
     if (!config.isValid()) return false;

@@ -96,3 +96,71 @@ TEST(RadialMenuConfig, SaveRepairsOnlyInvalidEntry)
     EXPECT_EQ(loaded.items.at(0), config.items.at(0));
     EXPECT_NE(loaded.items.at(1).action.type, ButtonAction::RadialMenu);
 }
+
+TEST(RadialMenuConfig, FolderRoundTripUsesNestedIniKeys)
+{
+    QTemporaryDir dir;
+    ASSERT_TRUE(dir.isValid());
+    const QString path = dir.filePath(QStringLiteral("profile.conf"));
+    QSettings settings(path, QSettings::IniFormat);
+    RadialMenuConfig config;
+    config.items = {
+        {QStringLiteral("Clipboard"), {ButtonAction::Default, {}}, {
+            {QStringLiteral("Copy"), {ButtonAction::Keystroke, QStringLiteral("Ctrl+C")}},
+            {QStringLiteral("Paste"), {ButtonAction::Keystroke, QStringLiteral("Ctrl+V")}},
+        }},
+        {QStringLiteral("Mute"), {ButtonAction::Media, QStringLiteral("Mute")}},
+    };
+
+    ASSERT_TRUE(config.isValid());
+    config.save(settings);
+    settings.sync();
+
+    EXPECT_EQ(settings.value(QStringLiteral("ActionRing/Items/0/type")).toString(),
+              QStringLiteral("folder"));
+    EXPECT_EQ(settings.value(QStringLiteral("ActionRing/Items/0/childCount")).toInt(), 2);
+    EXPECT_EQ(settings.value(QStringLiteral("ActionRing/Items/0/Children/1/action")).toString(),
+              QStringLiteral("keystroke:Ctrl+V"));
+    EXPECT_EQ(RadialMenuConfig::load(settings).items, config.items);
+}
+
+TEST(RadialMenuConfig, InvalidFolderChildRepairsOnlyThatChild)
+{
+    QTemporaryDir dir;
+    ASSERT_TRUE(dir.isValid());
+    QSettings settings(dir.filePath(QStringLiteral("profile.conf")), QSettings::IniFormat);
+    settings.setValue(QStringLiteral("ActionRing/count"), 2);
+    settings.setValue(QStringLiteral("ActionRing/Items/0/label"), QStringLiteral("Clipboard"));
+    settings.setValue(QStringLiteral("ActionRing/Items/0/type"), QStringLiteral("folder"));
+    settings.setValue(QStringLiteral("ActionRing/Items/0/childCount"), 3);
+    settings.setValue(QStringLiteral("ActionRing/Items/0/Children/0/label"), QStringLiteral("Copy"));
+    settings.setValue(QStringLiteral("ActionRing/Items/0/Children/0/action"), QStringLiteral("keystroke:Ctrl+C"));
+    settings.setValue(QStringLiteral("ActionRing/Items/0/Children/1/label"), QStringLiteral("Broken"));
+    settings.setValue(QStringLiteral("ActionRing/Items/0/Children/1/action"), QStringLiteral("radial-menu"));
+    settings.setValue(QStringLiteral("ActionRing/Items/0/Children/2/label"), QStringLiteral("Undo"));
+    settings.setValue(QStringLiteral("ActionRing/Items/0/Children/2/action"), QStringLiteral("keystroke:Ctrl+Z"));
+    settings.setValue(QStringLiteral("ActionRing/Items/1/label"), QStringLiteral("Mute"));
+    settings.setValue(QStringLiteral("ActionRing/Items/1/action"), QStringLiteral("media:Mute"));
+
+    const RadialMenuConfig loaded = RadialMenuConfig::load(settings);
+    ASSERT_EQ(loaded.items.at(0).children.size(), 3);
+    EXPECT_EQ(loaded.items.at(0).children.at(0).action.serialize(),
+              QStringLiteral("keystroke:Ctrl+C"));
+    EXPECT_NE(loaded.items.at(0).children.at(1).action.type, ButtonAction::RadialMenu);
+    EXPECT_EQ(loaded.items.at(0).children.at(2).action.serialize(),
+              QStringLiteral("keystroke:Ctrl+Z"));
+    EXPECT_TRUE(loaded.isValid());
+}
+
+TEST(RadialMenuConfig, RejectsNestedFolder)
+{
+    RadialMenuConfig config;
+    config.items[0].children = {
+        {QStringLiteral("Nested"), {ButtonAction::Default, {}}, {
+            {QStringLiteral("Copy"), {ButtonAction::Keystroke, QStringLiteral("Ctrl+C")}},
+            {QStringLiteral("Paste"), {ButtonAction::Keystroke, QStringLiteral("Ctrl+V")}},
+        }},
+        {QStringLiteral("Undo"), {ButtonAction::Keystroke, QStringLiteral("Ctrl+Z")}},
+    };
+    EXPECT_FALSE(config.isValid());
+}
