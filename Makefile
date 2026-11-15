@@ -10,13 +10,13 @@ build: ## Build the project
 	@cmake --build build -j$$(nproc)
 
 test: ## Run C++ unit/integration tests
-	@QT_QPA_PLATFORM=offscreen ./build/tests/logitune-tests
+	@QT_QPA_PLATFORM=offscreen XDG_DATA_DIRS="$(CURDIR)/build" ./build/tests/logitune-tests
 
 test-qml: ## Run QML component tests
-	@QT_QPA_PLATFORM=offscreen ./build/tests/qml/logitune-qml-tests
+	@QT_QPA_PLATFORM=offscreen XDG_DATA_DIRS="$(CURDIR)/build" ./build/tests/qml/logitune-qml-tests
 
 test-tray: ## Run tray manager tests
-	@QT_QPA_PLATFORM=offscreen ./build/tests/logitune-tray-tests
+	@QT_QPA_PLATFORM=offscreen XDG_DATA_DIRS="$(CURDIR)/build" ./build/tests/logitune-tray-tests
 
 test-all: test test-tray test-qml ## Run all tests
 
