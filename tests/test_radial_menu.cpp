@@ -164,3 +164,30 @@ TEST(RadialMenuConfig, RejectsNestedFolder)
     };
     EXPECT_FALSE(config.isValid());
 }
+
+TEST(RadialMenuConfig, VolumeAdjustmentRoundTripsWithoutShellCommands)
+{
+    QTemporaryDir dir;
+    ASSERT_TRUE(dir.isValid());
+    QSettings settings(dir.filePath(QStringLiteral("profile.conf")), QSettings::IniFormat);
+    RadialMenuConfig config;
+    config.items[0] = {QStringLiteral("Volume"), {ButtonAction::Default, {}}, {},
+                       QStringLiteral("volume")};
+
+    ASSERT_TRUE(config.isValid());
+    config.save(settings);
+    settings.sync();
+    EXPECT_EQ(settings.value(QStringLiteral("ActionRing/Items/0/adjustment")).toString(),
+              QStringLiteral("volume"));
+    EXPECT_FALSE(settings.value(QStringLiteral("ActionRing/Items/0/action")).toString()
+                     .contains(QStringLiteral("sh")));
+    EXPECT_EQ(RadialMenuConfig::load(settings).items.at(0), config.items.at(0));
+}
+
+TEST(RadialMenuConfig, RejectsUnknownAdjustment)
+{
+    RadialMenuConfig config;
+    config.items[0] = {QStringLiteral("Unsafe"), {ButtonAction::Default, {}}, {},
+                       QStringLiteral("sh -c anything")};
+    EXPECT_FALSE(config.isValid());
+}

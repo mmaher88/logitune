@@ -21,7 +21,13 @@ RadialMenuItem cleanLeaf(RadialMenuItem item, int index)
     item.label = item.label.trimmed();
     if (item.label.isEmpty())
         item.label = fallback.label;
-    if (!item.children.isEmpty() || !RadialMenuConfig::validAction(item.action))
+    item.adjustment = item.adjustment.trimmed();
+    if (item.adjustment == QLatin1String("volume"))
+        item.action = {ButtonAction::Default, {}};
+    else if (!item.adjustment.isEmpty()) {
+        item.adjustment.clear();
+        item.action = fallback.action;
+    } else if (!item.children.isEmpty() || !RadialMenuConfig::validAction(item.action))
         item.action = fallback.action;
     item.children.clear();
     return item;
@@ -39,6 +45,7 @@ RadialMenuItem cleanItem(RadialMenuItem item, int index)
         return cleanLeaf(fallbackItem(index), index);
 
     item.action = {ButtonAction::Default, {}};
+    item.adjustment.clear();
     for (int childIndex = 0; childIndex < item.children.size(); ++childIndex)
         item.children[childIndex] = cleanLeaf(item.children.at(childIndex), childIndex);
     return item;
@@ -97,9 +104,12 @@ bool RadialMenuConfig::validItem(const RadialMenuItem &item, bool allowFolder)
     if (item.label.trimmed().isEmpty())
         return false;
     if (item.children.isEmpty())
-        return validAction(item.action);
+        return item.adjustment.isEmpty() ? validAction(item.action)
+             : item.adjustment == QLatin1String("volume")
+                && item.action.type == ButtonAction::Default;
     if (!allowFolder || item.children.size() < 2 || item.children.size() > 8)
         return false;
+    if (!item.adjustment.isEmpty()) return false;
     return std::all_of(item.children.cbegin(), item.children.cend(),
                        [](const RadialMenuItem &child) {
         return validItem(child, false);
@@ -155,7 +165,10 @@ RadialMenuConfig RadialMenuConfig::load(QSettings &settings)
                 ButtonAction action = ButtonAction::parse(serialized);
                 if (action.serialize() != serialized || !validAction(action))
                     action = fallbackChild.action;
-                children.append({childLabel, action});
+                const QString adjustment = settings.value(
+                    childPrefix + QStringLiteral("adjustment")).toString().trimmed();
+                RadialMenuItem child{childLabel, action, {}, adjustment};
+                children.append(cleanLeaf(std::move(child), childIndex));
             }
             result.items.append({label, {ButtonAction::Default, {}}, children});
         } else {
@@ -164,7 +177,9 @@ RadialMenuConfig RadialMenuConfig::load(QSettings &settings)
             ButtonAction action = ButtonAction::parse(serialized);
             if (action.serialize() != serialized || !validAction(action))
                 action = fallbackEntry.action;
-            result.items.append({label, action});
+            const QString adjustment = settings.value(
+                prefix + QStringLiteral("adjustment")).toString().trimmed();
+            result.items.append(cleanLeaf({label, action, {}, adjustment}, i));
         }
     }
     return result;
@@ -196,10 +211,16 @@ void RadialMenuConfig::save(QSettings &settings) const
                 settings.setValue(childPrefix + QStringLiteral("label"), child.label);
                 settings.setValue(childPrefix + QStringLiteral("action"),
                                   child.action.serialize());
+                if (!child.adjustment.isEmpty())
+                    settings.setValue(childPrefix + QStringLiteral("adjustment"),
+                                      child.adjustment);
             }
         } else {
             settings.setValue(prefix + QStringLiteral("action"),
                               clean.items.at(i).action.serialize());
+            if (!clean.items.at(i).adjustment.isEmpty())
+                settings.setValue(prefix + QStringLiteral("adjustment"),
+                                  clean.items.at(i).adjustment);
         }
     }
 }

@@ -291,6 +291,22 @@ TEST_F(DeviceModelTest, SaveRadialMenuAcceptsOneLevelFolder) {
     EXPECT_EQ(folder.value(QStringLiteral("children")).toList().size(), 2);
 }
 
+TEST_F(DeviceModelTest, SaveRadialMenuAcceptsSafeVolumeAdjustment) {
+    const QVariantList items{
+        QVariantMap{{QStringLiteral("label"), QStringLiteral("Volume")},
+                    {QStringLiteral("action"), QStringLiteral("default")},
+                    {QStringLiteral("adjustment"), QStringLiteral("volume")}},
+        QVariantMap{{QStringLiteral("label"), QStringLiteral("Mute")},
+                    {QStringLiteral("action"), QStringLiteral("media:Mute")}},
+    };
+
+    ASSERT_TRUE(model.saveRadialMenu(items));
+    EXPECT_EQ(model.radialMenuConfig().items.at(0).adjustment,
+              QStringLiteral("volume"));
+    EXPECT_EQ(model.radialItems().at(0).toMap().value(QStringLiteral("adjustment")),
+              QStringLiteral("volume"));
+}
+
 // ---------------------------------------------------------------------------
 // Fixture with a fake-connected PhysicalDevice, so addPhysicalDevice's
 // per-property relay hooks fire. The session is never driven through HID++

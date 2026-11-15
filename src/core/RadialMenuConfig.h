@@ -12,6 +12,7 @@ struct RadialMenuItem {
     QString label;
     ButtonAction action;
     QList<RadialMenuItem> children;
+    QString adjustment;
 
     bool isFolder() const { return !children.isEmpty(); }
 
@@ -20,7 +21,7 @@ struct RadialMenuItem {
 
 inline bool RadialMenuItem::operator==(const RadialMenuItem &other) const
 {
-    if (label != other.label || action != other.action
+    if (label != other.label || action != other.action || adjustment != other.adjustment
         || children.size() != other.children.size())
         return false;
     for (int i = 0; i < children.size(); ++i) {

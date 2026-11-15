@@ -800,12 +800,14 @@ QVariantList DeviceModel::radialItems() const
             children.append(QVariantMap{
                 {QStringLiteral("label"), child.label},
                 {QStringLiteral("action"), child.action.serialize()},
+                {QStringLiteral("adjustment"), child.adjustment},
             });
         }
         return QVariantMap{
             {QStringLiteral("label"), item.label},
             {QStringLiteral("action"), item.action.serialize()},
             {QStringLiteral("children"), children},
+            {QStringLiteral("adjustment"), item.adjustment},
         };
     };
     QVariantList result;
@@ -841,20 +843,25 @@ bool DeviceModel::saveRadialMenu(const QVariantList &items)
                 const QString serialized = childMap.value(QStringLiteral("action"))
                                                .toString();
                 const ButtonAction action = ButtonAction::parse(serialized);
+                const QString adjustment = childMap.value(QStringLiteral("adjustment"))
+                                               .toString().trimmed();
                 if (childLabel.isEmpty() || action.serialize() != serialized
-                    || !RadialMenuConfig::validAction(action)
                     || !childMap.value(QStringLiteral("children")).toList().isEmpty())
                     return false;
-                children.append({childLabel, action});
+                RadialMenuItem child{childLabel, action, {}, adjustment};
+                if (!RadialMenuConfig::validItem(child, false)) return false;
+                children.append(child);
             }
             config.items.append({label, {ButtonAction::Default, {}}, children});
         } else {
             const QString serialized = map.value(QStringLiteral("action")).toString();
             const ButtonAction action = ButtonAction::parse(serialized);
+            const QString adjustment = map.value(QStringLiteral("adjustment"))
+                                           .toString().trimmed();
+            RadialMenuItem item{label, action, {}, adjustment};
             if (label.isEmpty() || action.serialize() != serialized
-                || !RadialMenuConfig::validAction(action))
-                return false;
-            config.items.append({label, action});
+                || !RadialMenuConfig::validItem(item, false)) return false;
+            config.items.append(item);
         }
     }
 
