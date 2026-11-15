@@ -95,4 +95,25 @@ TestCase {
         compare(editor.findApplication(editor.applicationAction(0)), 0)
         compare(editor.findApplication("app-launch:firefox --new-window"), -1)
     }
+
+    function test_folderEditorUsesLeafActionsOnly() {
+        var editor = createTemporaryObject(editorComponent, this)
+        verify(editor)
+        var folder = {
+            label: "Clipboard",
+            action: "default",
+            children: [
+                {label: "Copy", action: "keystroke:Ctrl+C"},
+                {label: "Paste", action: "keystroke:Ctrl+V"}
+            ]
+        }
+
+        verify(editor.isFolder(folder))
+        editor.editingChildren = folder.children.slice()
+        compare(editor.editingChildren.length, 2)
+        compare(editor.selectedAction(1, 0, 0, "Ctrl+Shift+C"),
+                "keystroke:Ctrl+Shift+C")
+        compare(editor.selectedAction(3, 0, 0, "konsole"),
+                "app-launch:konsole")
+    }
 }

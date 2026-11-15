@@ -8,8 +8,11 @@ ScrollView {
     id: root
     clip: true
     property int editingIndex: -1
+    property int editingChildIndex: -1
     property string error: ""
+    property string childError: ""
     property var installedApplications: []
+    property var editingChildren: []
 
     function refreshApplications() {
         installedApplications = DeviceModel.runningApplications()
@@ -49,6 +52,18 @@ ScrollView {
         return "app-launch:" + installedApplications[index].command
     }
 
+    function selectedAction(kind, catalogIndex, applicationIndex, payload) {
+        if (kind === 0) return serializedAt(catalogIndex)
+        if (kind === 1) return "keystroke:" + payload.trim()
+        if (kind === 2) return applicationAction(applicationIndex)
+        return "app-launch:" + payload.trim()
+    }
+
+    function isFolder(entry) {
+        return entry !== undefined && entry.children !== undefined
+            && entry.children.length > 0
+    }
+
     function persist(items) {
         error = DeviceModel.saveRadialMenu(items)
             ? "" : qsTr("Enter a name and choose a valid action.")
@@ -63,14 +78,34 @@ ScrollView {
         var found = findAction(entry.action)
         var app = findApplication(entry.action)
         catalog.currentIndex = Math.max(0, found)
-        actionKind.currentIndex = found >= 0 ? 0
+        actionKind.currentIndex = isFolder(entry) ? 4 : found >= 0 ? 0
             : app >= 0 ? 2
             : entry.action.indexOf("app-launch:") === 0 ? 3 : 1
+        editingChildren = isFolder(entry) ? entry.children.slice() : []
         applicationCatalog.currentIndex = Math.max(0, app)
         payloadField.text = entry.action.indexOf(":") >= 0
             ? entry.action.substring(entry.action.indexOf(":") + 1) : ""
         error = ""
         editDialog.open()
+    }
+
+    function editChild(index) {
+        refreshApplications()
+        editingChildIndex = index
+        var child = index >= 0 ? editingChildren[index]
+                               : {label: "", action: "default"}
+        childLabelField.text = child.label
+        var found = findAction(child.action)
+        var app = findApplication(child.action)
+        childCatalog.currentIndex = Math.max(0, found)
+        childActionKind.currentIndex = found >= 0 ? 0
+            : app >= 0 ? 2
+            : child.action.indexOf("app-launch:") === 0 ? 3 : 1
+        childApplicationCatalog.currentIndex = Math.max(0, app)
+        childPayloadField.text = child.action.indexOf(":") >= 0
+            ? child.action.substring(child.action.indexOf(":") + 1) : ""
+        childError = ""
+        childDialog.open()
     }
 
     ColumnLayout {
@@ -108,6 +143,8 @@ ScrollView {
                 Button {
                     Layout.fillWidth: true
                     text: (entryRow.index + 1) + ". " + entryRow.modelData.label
+                        + (root.isFolder(entryRow.modelData)
+                           ? qsTr(" (%1 items)").arg(entryRow.modelData.children.length) : "")
                     icon.source: "qrc:/Logitune/qml/assets/actions/"
                         + iconProbe.glyph + ".svg"
                     icon.color: Theme.text
@@ -154,6 +191,7 @@ ScrollView {
                 root.refreshApplications()
                 actionKind.currentIndex = 0
                 catalog.currentIndex = 0
+                root.editingChildren = []
                 root.error = ""
                 editDialog.open()
             }
@@ -183,7 +221,8 @@ ScrollView {
                 objectName: "radialActionKind"
                 Layout.fillWidth: true
                 model: [qsTr("Existing action"), qsTr("Keyboard shortcut"),
-                        qsTr("Installed application"), qsTr("Launch command")]
+                        qsTr("Installed application"), qsTr("Launch command"),
+                        qsTr("Folder")]
             }
             ComboBox {
                 id: catalog
@@ -243,6 +282,46 @@ ScrollView {
                     payloadField.text = keystroke
                 }
             }
+            Frame {
+                Layout.fillWidth: true
+                visible: actionKind.currentIndex === 4
+                ColumnLayout {
+                    width: parent.width
+                    Label {
+                        Layout.fillWidth: true
+                        text: qsTr("Folder actions (2–8)")
+                        color: Theme.textSecondary
+                    }
+                    Repeater {
+                        model: root.editingChildren
+                        delegate: RowLayout {
+                            id: childRow
+                            required property int index
+                            required property var modelData
+                            Layout.fillWidth: true
+                            Button {
+                                Layout.fillWidth: true
+                                text: childRow.modelData.label
+                                onClicked: root.editChild(childRow.index)
+                            }
+                            ToolButton {
+                                text: "×"
+                                Accessible.name: qsTr("Remove folder action")
+                                onClicked: {
+                                    var children = root.editingChildren.slice()
+                                    children.splice(childRow.index, 1)
+                                    root.editingChildren = children
+                                }
+                            }
+                        }
+                    }
+                    Button {
+                        text: qsTr("Add folder action")
+                        enabled: root.editingChildren.length < 8
+                        onClicked: root.editChild(-1)
+                    }
+                }
+            }
             Label {
                 Layout.fillWidth: true
                 visible: root.error.length > 0
@@ -257,18 +336,137 @@ ScrollView {
                     objectName: "saveRadialEntry"
                     text: qsTr("Save")
                     onClicked: {
-                        var action = actionKind.currentIndex === 0
-                            ? root.serializedAt(catalog.currentIndex)
-                            : actionKind.currentIndex === 1
-                                ? "keystroke:" + payloadField.text.trim()
-                                : actionKind.currentIndex === 2
-                                    ? root.applicationAction(applicationCatalog.currentIndex)
-                                    : "app-launch:" + payloadField.text.trim()
+                        var folder = actionKind.currentIndex === 4
+                        var action = folder ? "default" : root.selectedAction(
+                            actionKind.currentIndex, catalog.currentIndex,
+                            applicationCatalog.currentIndex, payloadField.text)
                         var entry = {label: labelField.text.trim(), action: action}
+                        if (folder) entry.children = root.editingChildren.slice()
                         var items = DeviceModel.radialItems.slice()
                         if (root.editingIndex === items.length) items.push(entry)
                         else items[root.editingIndex] = entry
                         if (root.persist(items)) editDialog.close()
+                    }
+                }
+            }
+        }
+    }
+
+
+    Dialog {
+        id: childDialog
+        objectName: "radialChildEditDialog"
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        width: Math.min(440, parent ? parent.width - 32 : 440)
+        modal: true
+        title: qsTr("Folder action")
+
+        ColumnLayout {
+            width: parent.width
+            TextField {
+                id: childLabelField
+                objectName: "radialChildLabelField"
+                Layout.fillWidth: true
+                placeholderText: qsTr("Name")
+                maximumLength: 80
+            }
+            ComboBox {
+                id: childActionKind
+                objectName: "radialChildActionKind"
+                Layout.fillWidth: true
+                model: [qsTr("Existing action"), qsTr("Keyboard shortcut"),
+                        qsTr("Installed application"), qsTr("Launch command")]
+            }
+            ComboBox {
+                id: childCatalog
+                objectName: "radialChildActionCatalog"
+                Layout.fillWidth: true
+                visible: childActionKind.currentIndex === 0
+                model: RadialActionModel
+                textRole: "name"
+                displayText: qsTranslate("ActionModel", currentText)
+                delegate: ItemDelegate {
+                    required property string name
+                    required property int index
+                    width: childCatalog.width
+                    text: qsTranslate("ActionModel", name)
+                    highlighted: childCatalog.highlightedIndex === index
+                }
+                onActivated: {
+                    if (!childLabelField.text.length)
+                        childLabelField.text = qsTranslate("ActionModel", currentText)
+                    if (root.serializedAt(currentIndex) === "keystroke:")
+                        childActionKind.currentIndex = 1
+                }
+            }
+            ComboBox {
+                id: childApplicationCatalog
+                objectName: "radialChildApplicationCatalog"
+                Layout.fillWidth: true
+                visible: childActionKind.currentIndex === 2
+                model: root.installedApplications
+                textRole: "title"
+                delegate: ItemDelegate {
+                    required property var modelData
+                    required property int index
+                    width: childApplicationCatalog.width
+                    text: modelData.title || ""
+                    icon.name: modelData.icon || ""
+                    highlighted: childApplicationCatalog.highlightedIndex === index
+                }
+                onActivated: {
+                    if (!childLabelField.text.length && currentIndex >= 0)
+                        childLabelField.text = root.installedApplications[currentIndex].title || ""
+                }
+            }
+            TextField {
+                id: childPayloadField
+                objectName: "radialChildPayloadField"
+                Layout.fillWidth: true
+                visible: childActionKind.currentIndex === 1
+                    || childActionKind.currentIndex === 3
+                placeholderText: childActionKind.currentIndex === 1
+                    ? "Ctrl+Shift+C" : "firefox --new-window"
+            }
+            KeystrokeCapture {
+                Layout.fillWidth: true
+                visible: childActionKind.currentIndex === 1
+                keystroke: childPayloadField.text
+                onKeystrokeCaptured: function(keystroke) {
+                    childPayloadField.text = keystroke
+                }
+            }
+            Label {
+                Layout.fillWidth: true
+                visible: root.childError.length > 0
+                text: root.childError
+                color: Theme.text
+                wrapMode: Text.Wrap
+            }
+            RowLayout {
+                Layout.alignment: Qt.AlignRight
+                Button { text: qsTr("Cancel"); onClicked: childDialog.close() }
+                Button {
+                    objectName: "saveRadialChildEntry"
+                    text: qsTr("Save")
+                    onClicked: {
+                        var label = childLabelField.text.trim()
+                        var action = root.selectedAction(
+                            childActionKind.currentIndex, childCatalog.currentIndex,
+                            childApplicationCatalog.currentIndex, childPayloadField.text)
+                        if (!label.length || !action.length
+                            || action === "keystroke:" || action === "app-launch:") {
+                            root.childError = qsTr("Enter a name and choose a valid action.")
+                            return
+                        }
+                        var children = root.editingChildren.slice()
+                        var child = {label: label, action: action}
+                        if (root.editingChildIndex < 0) children.push(child)
+                        else children[root.editingChildIndex] = child
+                        root.editingChildren = children
+                        root.childError = ""
+                        childDialog.close()
                     }
                 }
             }
