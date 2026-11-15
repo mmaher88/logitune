@@ -6,6 +6,7 @@ Item {
     id: ring
     property var entries: []
     property bool editing: false
+    property int editorSelectedIndex: -1
     property bool open: true
     property real sizeScale: 1
     property int feedbackIndex: -1
@@ -57,6 +58,7 @@ Item {
 
     function hasChildren(index) {
         return index >= 0 && index < entries.length
+            && !entries[index].editorEmpty
             && entries[index].children !== undefined
             && entries[index].children.length > 0
     }
@@ -245,18 +247,28 @@ Item {
             x: centre.x - width / 2
             y: centre.y - height / 2
             readonly property bool selected: ring.editing
-                ? hover.hovered : ring.hoveredIndex === entryDelegate.index
+                ? hover.hovered || ring.editorSelectedIndex === entryDelegate.index
+                : ring.hoveredIndex === entryDelegate.index
                     || ring.expandedIndex === entryDelegate.index
             color: selected ? Theme.accent : Theme.surface
             border.color: Theme.border
             border.width: 1
             RadialActionIcon {
+                visible: entryDelegate.modelData.editorEmpty !== true
                 anchors.centerIn: parent
                 width: 22; height: 22
                 action: entryDelegate.modelData.action
                 adjustment: entryDelegate.modelData.adjustment || ""
                 folder: ring.hasChildren(entryDelegate.index)
                 color: entryDelegate.selected ? "white" : Theme.text
+            }
+            Text {
+                visible: entryDelegate.modelData.editorEmpty === true
+                anchors.centerIn: parent
+                text: "+"
+                color: entryDelegate.selected ? "white" : Theme.text
+                font.pixelSize: 30
+                font.weight: Font.Light
             }
             Text {
                 visible: ring.hasChildren(entryDelegate.index)
@@ -282,6 +294,7 @@ Item {
 
             Rectangle {
                 visible: entryDelegate.selected
+                    && entryDelegate.modelData.editorEmpty !== true
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: parent.height + 6
                 width: labelText.implicitWidth + 16

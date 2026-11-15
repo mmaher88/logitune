@@ -78,6 +78,10 @@ TestCase {
         var page = createTemporaryObject(editorPageComponent, this)
         verify(page)
         verify(page.wideLayout)
+        compare(page.editorEntries().length, 8)
+        verify(page.catalogActions.length > 0)
+        verify(findChild(page, "editorRing"))
+        verify(findChild(page, "actionCatalog"))
         page.width = 700
         verify(!page.wideLayout)
     }

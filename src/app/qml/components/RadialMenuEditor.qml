@@ -14,6 +14,8 @@ ScrollView {
     property var installedApplications: []
     property var editingChildren: []
     property bool showPreview: true
+    property bool showList: true
+    property int selectedIndex: 0
 
     function refreshApplications() {
         installedApplications = DeviceModel.runningApplications()
@@ -51,6 +53,50 @@ ScrollView {
     function applicationAction(index) {
         if (index < 0 || index >= installedApplications.length) return ""
         return "app-launch:" + installedApplications[index].command
+    }
+
+    function catalogEntries() {
+        var result = []
+        for (var i = 0; i < RadialActionModel.rowCount(); ++i) {
+            var serialized = serializedAt(i)
+            if (serialized === "default" || serialized === "keystroke:"
+                    || serialized === "radial-menu" || serialized === "gesture-trigger")
+                continue
+            result.push({
+                label: qsTranslate("ActionModel", modelValue(i, 0x101)),
+                description: qsTranslate("ActionModel", modelValue(i, 0x102)),
+                action: serialized,
+                category: modelValue(i, 0x105)
+            })
+        }
+        return result
+    }
+
+    function beginCreate(kind) {
+        editingIndex = DeviceModel.radialItems.length
+        selectedIndex = editingIndex
+        labelField.text = ""
+        payloadField.text = ""
+        refreshApplications()
+        editingChildren = []
+        applicationCatalog.currentIndex = 0
+        catalog.currentIndex = 0
+        actionKind.currentIndex = kind === "folder" ? 4
+            : kind === "volume" ? 5 : kind === "brightness" ? 6
+            : kind === "keyboard" ? 1 : kind === "application" ? 2
+            : kind === "command" ? 3 : 0
+        error = ""
+        editDialog.open()
+    }
+
+    function assignCatalogEntry(entry) {
+        if (!entry || !entry.action) return
+        var items = DeviceModel.radialItems.slice()
+        var target = Math.min(selectedIndex, items.length)
+        var item = {label: entry.label, action: entry.action}
+        if (target === items.length) items.push(item)
+        else items[target] = item
+        if (persist(items)) selectedIndex = target
     }
 
     function selectedAction(kind, catalogIndex, applicationIndex, payload) {
@@ -115,6 +161,8 @@ ScrollView {
     ColumnLayout {
         width: root.availableWidth
         spacing: 8
+
+        visible: root.showList
 
         Label {
             Layout.fillWidth: true
@@ -199,17 +247,7 @@ ScrollView {
             Layout.bottomMargin: 12
             text: qsTr("Add item")
             enabled: DeviceModel.radialItems.length < 8
-            onClicked: {
-                root.editingIndex = DeviceModel.radialItems.length
-                labelField.text = ""
-                payloadField.text = ""
-                root.refreshApplications()
-                actionKind.currentIndex = 0
-                catalog.currentIndex = 0
-                root.editingChildren = []
-                root.error = ""
-                editDialog.open()
-            }
+            onClicked: root.beginCreate("existing")
         }
     }
 
