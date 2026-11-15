@@ -65,6 +65,7 @@ qt_add_qml_module(logitune-app-lib
         qml/Theme.qml
         qml/Main.qml
         qml/RadialMenuOverlay.qml
+        qml/RadialMenuEditorPage.qml
         qml/HomeView.qml
         qml/DeviceView.qml
         qml/AppSettingsView.qml

@@ -32,6 +32,11 @@ TestCase {
         RadialMenuEditor { width: 420; height: 600 }
     }
 
+    Component {
+        id: editorPageComponent
+        RadialMenuEditorPage { width: 1000; height: 700 }
+    }
+
     function test_iconMapping() {
         var icon = createTemporaryObject(iconComponent, this,
                                          {action: "keystroke:Ctrl+C"})
@@ -41,6 +46,16 @@ TestCase {
         compare(icon.glyph, "terminal")
         icon.action = "default"
         compare(icon.glyph, "circle-off")
+        icon.folder = true
+        compare(icon.glyph, "folder")
+    }
+
+    function test_fullPageEditorInstantiates() {
+        var page = createTemporaryObject(editorPageComponent, this)
+        verify(page)
+        verify(page.wideLayout)
+        page.width = 700
+        verify(!page.wideLayout)
     }
 
     function test_editorAndPreviewInstantiate() {

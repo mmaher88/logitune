@@ -11,6 +11,7 @@ import Logitune
 // ─────────────────────────────────────────────────────────────────────────────
 Item {
     id: root
+    signal configureRingRequested()
 
     // Currently selected button (-1 = none)
     property int selectedButton: -1
@@ -209,6 +210,7 @@ Item {
         }
 
         onClosed: root.selectedButton = -1
+        onConfigureRingRequested: root.configureRingRequested()
 
         onActionSelected: function(actionName, actionType) {
             if (root.selectedButton >= 0) {

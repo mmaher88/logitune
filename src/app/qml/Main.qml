@@ -269,8 +269,19 @@ ApplicationWindow {
             onSettingsClicked: mainStack.push(appSettingsComponent)
         }
     }
-    Component { id: deviceViewComponent; DeviceView {} }
+    Component {
+        id: deviceViewComponent
+        DeviceView {
+            onConfigureRingRequested: mainStack.push(radialMenuEditorPageComponent)
+        }
+    }
     Component { id: appSettingsComponent; AppSettingsView {} }
+    Component {
+        id: radialMenuEditorPageComponent
+        RadialMenuEditorPage {
+            onBackRequested: mainStack.pop()
+        }
+    }
 
     // Permission error overlay
     Rectangle {

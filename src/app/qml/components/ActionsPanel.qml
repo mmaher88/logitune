@@ -18,6 +18,7 @@ Rectangle {
     signal closed()
     signal actionSelected(string actionName, string actionType)
     signal wheelModeSelected(string mode)  // "scroll", "zoom", "volume"
+    signal configureRingRequested()
 
     // True when the current action is a custom keystroke (not a predefined action)
     readonly property bool isCustomKeystroke: currentActionType === "keystroke"
@@ -520,7 +521,39 @@ Rectangle {
 
     Component {
         id: radialComponent
-        RadialMenuEditor {}
+        Item {
+            implicitHeight: radialColumn.implicitHeight + 32
+
+            ColumnLayout {
+                id: radialColumn
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    top: parent.top
+                    margins: 20
+                }
+                spacing: 10
+
+                Label {
+                    Layout.fillWidth: true
+                    text: qsTr("Action Ring")
+                    font.pixelSize: 16
+                    font.bold: true
+                    color: Theme.text
+                }
+                Label {
+                    Layout.fillWidth: true
+                    text: qsTr("Arrange actions, folders and adjustments in the full editor.")
+                    wrapMode: Text.Wrap
+                    color: Theme.textSecondary
+                }
+                Button {
+                    Layout.fillWidth: true
+                    text: qsTr("Configure Action Ring")
+                    onClicked: root.configureRingRequested()
+                }
+            }
+        }
     }
 
     Component {

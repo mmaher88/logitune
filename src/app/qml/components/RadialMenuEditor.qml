@@ -13,6 +13,7 @@ ScrollView {
     property string childError: ""
     property var installedApplications: []
     property var editingChildren: []
+    property bool showPreview: true
 
     function refreshApplications() {
         installedApplications = DeviceModel.runningApplications()
@@ -124,8 +125,9 @@ ScrollView {
         }
 
         RadialMenuRing {
+            visible: root.showPreview
             Layout.fillWidth: true
-            Layout.preferredHeight: Math.min(300, root.availableWidth)
+            Layout.preferredHeight: visible ? Math.min(300, root.availableWidth) : 0
             entries: DeviceModel.radialItems
             editing: true
             onActionClicked: function(index) { root.editEntry(index) }
