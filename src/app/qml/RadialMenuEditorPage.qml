@@ -109,7 +109,9 @@ Item {
                         Layout.fillHeight: true
                         RadialMenuRing {
                             anchors.centerIn: parent
-                            width: Math.min(parent.width, parent.height, 520)
+                            readonly property real previewExtent: Math.min(parent.width,
+                                                                           parent.height, 520)
+                            width: previewExtent / Math.max(1, sizeScale)
                             height: width
                             entries: DeviceModel.radialItems
                             editing: true

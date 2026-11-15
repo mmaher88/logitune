@@ -126,14 +126,22 @@ ScrollView {
             color: Theme.textSecondary
         }
 
-        RadialMenuRing {
+        Item {
             visible: root.showPreview
             Layout.fillWidth: true
-            Layout.preferredHeight: visible ? Math.min(300, root.availableWidth) : 0
-            entries: DeviceModel.radialItems
-            editing: true
-            sizeScale: RadialMenu.ringScale
-            onActionClicked: function(index) { root.editEntry(index) }
+            Layout.preferredHeight: visible ? Math.min(520, root.availableWidth) : 0
+
+            RadialMenuRing {
+                readonly property real previewExtent: Math.min(parent.width,
+                                                               parent.height, 520)
+                anchors.centerIn: parent
+                width: previewExtent / Math.max(1, sizeScale)
+                height: width
+                entries: DeviceModel.radialItems
+                editing: true
+                sizeScale: RadialMenu.ringScale
+                onActionClicked: function(index) { root.editEntry(index) }
+            }
         }
 
         Repeater {
