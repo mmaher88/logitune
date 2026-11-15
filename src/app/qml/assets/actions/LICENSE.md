@@ -2,7 +2,7 @@
 
 The SVG glyphs in this directory are from [Lucide](https://lucide.dev/),
 snapshot `3fef7aca71a50acc54bd2f24f0cc4747c22aa6d2`. They are kept as one SVG
-per glyph and tinted at runtime by Qt Quick Controls.
+per glyph and tinted at runtime by Qt Quick.
 
 Lucide is licensed under the ISC License. Some Lucide glyphs are derived from
 Feather Icons and are covered by the MIT License, as listed in the upstream
