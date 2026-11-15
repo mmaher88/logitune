@@ -18,6 +18,8 @@ protected:
         QCoreApplication::setOrganizationName("LogituneTest");
         QCoreApplication::setApplicationName("SettingsModelTest");
         QSettings::setDefaultFormat(QSettings::IniFormat);
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope,
+                           m_tmpDir.path());
     }
 
     void TearDown() override {
