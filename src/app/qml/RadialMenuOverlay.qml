@@ -14,6 +14,12 @@ Window {
 
     Component.onCompleted: RadialMenu.configureWindow(overlay)
 
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onPressed: RadialMenu.cancel()
+    }
+
     RadialMenuRing {
         width: 520
         height: 520

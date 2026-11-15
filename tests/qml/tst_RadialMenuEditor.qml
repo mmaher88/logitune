@@ -78,6 +78,19 @@ TestCase {
         compare(ring.hitTest(0, 0).index, ring.noTarget)
     }
 
+    function test_emptyRingClickCancels() {
+        var ring = createTemporaryObject(ringComponent, this)
+        verify(ring)
+        var cancelled = false
+        ring.cancelled.connect(function() { cancelled = true })
+
+        ring.updateHover(0, 0)
+        compare(ring.hoveredIndex, ring.noTarget)
+        ring.chooseHovered()
+
+        verify(cancelled)
+    }
+
     function test_submenuOwnsOuterThirtyPercentAndParentDoesNotActivateChild() {
         var ring = createTemporaryObject(ringComponent, this)
         verify(ring)

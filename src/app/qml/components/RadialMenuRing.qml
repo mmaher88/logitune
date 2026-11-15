@@ -106,7 +106,7 @@ Item {
     }
 
     function chooseHovered() {
-        if (hoveredIndex === centreTarget) cancelled()
+        if (hoveredIndex === centreTarget || hoveredIndex === noTarget) cancelled()
         else if (hoveredIndex >= 0) activated(hoveredIndex, hoveredChildIndex)
     }
 
