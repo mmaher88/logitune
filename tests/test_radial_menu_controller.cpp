@@ -35,8 +35,25 @@ TEST(RadialMenuController, OpensOnlyAfterDesktopPlacementCompletes)
     emit desktop.actionRingPlacementReady(request, QPoint(10, 20),
                                           QRect(0, 0, 800, 600), QPoint(200, 185));
     EXPECT_TRUE(controller.visible());
-    EXPECT_EQ(controller.overlayPosition(), QPoint(10, 20));
+    EXPECT_EQ(controller.overlayPosition(), QPoint(0, 0));
     EXPECT_EQ(controller.cursorPosition(), QPoint(200, 185));
+    EXPECT_EQ(controller.hubPosition(), QPoint(200, 185));
+}
+
+TEST(RadialMenuController, UsesScreenLocalHubOnOffsetScreen)
+{
+    MockDesktop desktop;
+    desktop.setSupportsActionRing(true);
+    desktop.setAutoCompletePlacement(false);
+    RadialMenuController controller(&desktop);
+
+    controller.begin(RadialMenuConfig::defaults());
+    emit desktop.actionRingPlacementReady(desktop.lastPlacementRequest(), QPoint(-1300, 20),
+                                          QRect(-1920, 0, 1920, 1080),
+                                          QPoint(-1200, 340));
+
+    EXPECT_EQ(controller.overlayPosition(), QPoint(-1920, 0));
+    EXPECT_EQ(controller.hubPosition(), QPoint(720, 340));
 }
 
 TEST(RadialMenuController, ActivationClosesBeforeEmittingAction)

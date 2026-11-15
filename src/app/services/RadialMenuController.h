@@ -19,6 +19,7 @@ class RadialMenuController : public QObject {
     Q_PROPERTY(QRect screenGeometry READ screenGeometry NOTIFY changed)
     Q_PROPERTY(QPoint overlayPosition READ overlayPosition NOTIFY changed)
     Q_PROPERTY(QPoint cursorPosition READ cursorPosition NOTIFY changed)
+    Q_PROPERTY(QPoint hubPosition READ hubPosition NOTIFY changed)
 public:
     explicit RadialMenuController(IDesktopIntegration *desktop,
                                   QObject *parent = nullptr);
@@ -29,6 +30,7 @@ public:
     QRect screenGeometry() const { return m_screenGeometry; }
     QPoint overlayPosition() const { return m_overlayPosition; }
     QPoint cursorPosition() const { return m_cursorPosition; }
+    QPoint hubPosition() const { return m_cursorPosition - m_screenGeometry.topLeft(); }
 
     void begin(const RadialMenuConfig &config);
     Q_INVOKABLE void activate(int index, int childIndex);

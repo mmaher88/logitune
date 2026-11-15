@@ -4,8 +4,8 @@ import Logitune
 
 Window {
     id: overlay
-    width: 520
-    height: 520
+    width: RadialMenu.screenGeometry.width
+    height: RadialMenu.screenGeometry.height
     x: RadialMenu.overlayPosition.x
     y: RadialMenu.overlayPosition.y
     visible: RadialMenu.visible
@@ -15,7 +15,10 @@ Window {
     Component.onCompleted: RadialMenu.configureWindow(overlay)
 
     RadialMenuRing {
-        anchors.fill: parent
+        width: 520
+        height: 520
+        x: RadialMenu.hubPosition.x - width / 2
+        y: RadialMenu.hubPosition.y - height / 2
         entries: RadialMenu.items
         onHoveredIndexChanged: RadialMenu.setHoveredTarget(hoveredIndex, hoveredChildIndex)
         onHoveredChildIndexChanged: RadialMenu.setHoveredTarget(hoveredIndex, hoveredChildIndex)

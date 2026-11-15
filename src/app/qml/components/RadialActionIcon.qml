@@ -5,9 +5,11 @@ Item {
     id: root
     property string action: "default"
     property string adjustment: ""
+    property bool folder: false
     property color color: "white"
 
     readonly property string glyph: {
+        if (folder) return "folder"
         if (adjustment === "volume") return "volume-2"
         var names = {
             "keystroke:Ctrl+C": "copy",

@@ -19,23 +19,22 @@ RadialMenuController::RadialMenuController(IDesktopIntegration *desktop, QObject
             [this](int requestId, const QPoint &position, const QRect &screenGeometry,
                    const QPoint &cursorPosition) {
         if (!m_active || requestId != m_requestId) return;
-        m_overlayPosition = position;
+        Q_UNUSED(position)
+        m_overlayPosition = screenGeometry.topLeft();
         m_screenGeometry = screenGeometry;
         m_cursorPosition = cursorPosition;
         if (m_window) {
-            m_window->resize(kOverlaySize, kOverlaySize);
+            m_window->resize(screenGeometry.size());
             if (QScreen *screen = QGuiApplication::screenAt(cursorPosition))
                 m_window->setScreen(screen);
 #ifdef LOGITUNE_LAYER_SHELL
             if (m_layerShell) {
                 if (QScreen *screen = m_window->screen()) {
-                    const QPoint local = position - screen->geometry().topLeft();
-                    LayerShellQt::Window::get(m_window)->setMargins(
-                        QMargins(local.x(), local.y(), 0, 0));
+                    LayerShellQt::Window::get(m_window)->setMargins(QMargins());
                 }
             }
 #endif
-            m_window->setPosition(position);
+            m_window->setPosition(screenGeometry.topLeft());
         }
         m_visible = true;
         emit changed();
@@ -161,6 +160,8 @@ void RadialMenuController::configureWindow(QWindow *window)
         auto *layer = LayerShellQt::Window::get(window);
         layer->setLayer(LayerShellQt::Window::LayerOverlay);
         layer->setAnchors(LayerShellQt::Window::Anchors(LayerShellQt::Window::AnchorTop)
+                          | LayerShellQt::Window::AnchorRight
+                          | LayerShellQt::Window::AnchorBottom
                           | LayerShellQt::Window::AnchorLeft);
         layer->setExclusiveZone(-1);
         layer->setKeyboardInteractivity(

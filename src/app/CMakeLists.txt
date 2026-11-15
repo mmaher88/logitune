@@ -121,6 +121,7 @@ qt_add_qml_module(logitune-app-lib
         qml/assets/actions/gauge.svg
         qml/assets/actions/mouse.svg
         qml/assets/actions/circle-off.svg
+        qml/assets/actions/folder.svg
         qml/assets/actions/sparkles.svg
 )
 

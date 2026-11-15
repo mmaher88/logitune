@@ -146,15 +146,17 @@ Item {
 
     Rectangle {
         anchors.centerIn: parent
-        width: 96; height: 96; radius: 48
-        color: Theme.surface
+        width: ring.editing ? 64 : 32
+        height: width
+        radius: width / 2
+        color: ring.hoveredIndex === ring.centreTarget ? Theme.accent : Theme.surface
         border.color: Theme.border
         border.width: 1
         Text {
             anchors.centerIn: parent
-            text: ring.editing ? qsTr("Action Ring") : qsTr("Cancel")
-            color: Theme.text
-            font.pixelSize: 13
+            text: ring.editing ? qsTr("Ring") : "×"
+            color: ring.hoveredIndex === ring.centreTarget ? "white" : Theme.text
+            font.pixelSize: ring.editing ? 12 : 18
         }
         MouseArea {
             anchors.fill: parent
@@ -172,9 +174,10 @@ Item {
             required property var modelData
             readonly property real angle: -Math.PI / 2 + entryDelegate.index * 2 * Math.PI
                 / Math.max(1, ring.entries.length)
-            width: 112; height: 54; radius: 27
-            x: ring.width / 2 + Math.cos(angle) * 132 - width / 2
-            y: ring.height / 2 + Math.sin(angle) * 132 - height / 2
+            readonly property point centre: ring.entryCentre(entryDelegate.index)
+            width: 48; height: 48; radius: 24
+            x: centre.x - width / 2
+            y: centre.y - height / 2
             readonly property bool selected: ring.editing
                 ? hover.hovered : ring.hoveredIndex === entryDelegate.index
                     || ring.expandedIndex === entryDelegate.index
@@ -182,33 +185,51 @@ Item {
             border.color: Theme.border
             border.width: 1
             RadialActionIcon {
-                anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
-                width: 20; height: 20
+                anchors.centerIn: parent
+                width: 22; height: 22
                 action: entryDelegate.modelData.action
                 adjustment: entryDelegate.modelData.adjustment || ""
+                folder: ring.hasChildren(entryDelegate.index)
                 color: entryDelegate.selected ? "white" : Theme.text
-            }
-            Text {
-                anchors { left: parent.left; leftMargin: 38; right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-                horizontalAlignment: Text.AlignHCenter
-                elide: Text.ElideRight
-                text: entryDelegate.modelData.label
-                color: entryDelegate.selected ? "white" : Theme.text
-                font.pixelSize: 12
             }
             Text {
                 visible: ring.hasChildren(entryDelegate.index)
-                anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                anchors { right: parent.right; rightMargin: 1; bottom: parent.bottom; bottomMargin: -2 }
                 text: "›"
                 color: entryDelegate.selected ? "white" : Theme.textSecondary
-                font.pixelSize: 18
+                font.pixelSize: 15
             }
-            HoverHandler { id: hover; enabled: ring.editing }
+            HoverHandler {
+                id: hover
+                enabled: ring.editing
+                onHoveredChanged: {
+                    if (hovered && ring.hasChildren(entryDelegate.index))
+                        ring.expandedIndex = entryDelegate.index
+                }
+            }
             MouseArea {
                 anchors.fill: parent
                 enabled: ring.editing
                 cursorShape: Qt.PointingHandCursor
                 onClicked: ring.actionClicked(entryDelegate.index)
+            }
+
+            Rectangle {
+                visible: entryDelegate.selected
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: parent.height + 6
+                width: labelText.implicitWidth + 16
+                height: 26
+                radius: 13
+                color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.92)
+                border.color: Theme.border
+                Text {
+                    id: labelText
+                    anchors.centerIn: parent
+                    text: entryDelegate.modelData.label
+                    color: Theme.text
+                    font.pixelSize: 11
+                }
             }
         }
     }
@@ -223,26 +244,55 @@ Item {
                 ring.expandedIndex, childDelegate.index, ring.expandedChildren.length)
             readonly property bool selected: ring.hoveredIndex === ring.expandedIndex
                 && ring.hoveredChildIndex === childDelegate.index
-            width: 104; height: 50; radius: 25
+            width: 48; height: 48; radius: 24
             x: centre.x - width / 2
             y: centre.y - height / 2
             color: selected ? Theme.accent : Theme.surface
             border.color: Theme.border
             border.width: 1
+            transformOrigin: Item.Center
+            scale: 1
+            opacity: 1
             RadialActionIcon {
-                anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
-                width: 18; height: 18
+                anchors.centerIn: parent
+                width: 21; height: 21
                 action: childDelegate.modelData.action
                 adjustment: childDelegate.modelData.adjustment || ""
                 color: childDelegate.selected ? "white" : Theme.text
             }
-            Text {
-                anchors { left: parent.left; leftMargin: 32; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
-                horizontalAlignment: Text.AlignHCenter
-                elide: Text.ElideRight
-                text: childDelegate.modelData.label
-                color: childDelegate.selected ? "white" : Theme.text
-                font.pixelSize: 11
+
+            Rectangle {
+                visible: childDelegate.selected
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: parent.height + 6
+                width: childLabel.implicitWidth + 16
+                height: 26
+                radius: 13
+                color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.92)
+                border.color: Theme.border
+                Text {
+                    id: childLabel
+                    anchors.centerIn: parent
+                    text: childDelegate.modelData.label
+                    color: Theme.text
+                    font.pixelSize: 11
+                }
+            }
+
+            Component.onCompleted: {
+                var parentPoint = ring.entryCentre(ring.expandedIndex)
+                x = parentPoint.x - width / 2
+                y = parentPoint.y - height / 2
+                scale = 0.25
+                opacity = 0
+                flyOut.start()
+            }
+            ParallelAnimation {
+                id: flyOut
+                NumberAnimation { target: childDelegate; property: "x"; to: childDelegate.centre.x - childDelegate.width / 2; duration: 220; easing.type: Easing.OutCubic }
+                NumberAnimation { target: childDelegate; property: "y"; to: childDelegate.centre.y - childDelegate.height / 2; duration: 220; easing.type: Easing.OutCubic }
+                NumberAnimation { target: childDelegate; property: "scale"; to: 1; duration: 220; easing.type: Easing.OutBack }
+                NumberAnimation { target: childDelegate; property: "opacity"; to: 1; duration: 140 }
             }
         }
     }
