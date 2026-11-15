@@ -44,8 +44,35 @@ Item {
                         onClicked: root.backRequested()
                     }
                     Item { Layout.fillWidth: true }
-                    AppProfileBar {
-                        Layout.preferredWidth: 430
+                    ColumnLayout {
+                        spacing: 5
+                        ToolButton {
+                            Layout.alignment: Qt.AlignHCenter
+                            Accessible.name: qsTr("Current profile")
+                            contentItem: Grid {
+                                anchors.centerIn: parent
+                                columns: 2
+                                spacing: 4
+                                Repeater {
+                                    model: 4
+                                    Rectangle {
+                                        width: 8
+                                        height: 8
+                                        radius: 1
+                                        color: "transparent"
+                                        border.color: Theme.text
+                                        border.width: 2
+                                    }
+                                }
+                            }
+                            background: Item {}
+                        }
+                        Rectangle {
+                            Layout.alignment: Qt.AlignHCenter
+                            width: 40
+                            height: 2
+                            color: Theme.accent
+                        }
                     }
                     Item { Layout.fillWidth: true }
                     ToolButton {
@@ -62,18 +89,22 @@ Item {
                     Layout.fillHeight: true
                     Layout.minimumHeight: 450
 
-                    RadialMenuRing {
+                    RadialMenuEditorRing {
                         id: previewRing
                         objectName: "editorRing"
                         anchors.centerIn: parent
-                        width: Math.min(parent.width, parent.height, 620) / 1.7
-                        height: width
+                        width: parent.width
+                        height: parent.height
                         entries: root.editorEntries()
-                        editing: true
-                        editorSelectedIndex: editor.selectedIndex
-                        sizeScale: 1.7
+                        selectedIndex: editor.selectedIndex
                         onActionClicked: function(index) {
                             editor.selectedIndex = Math.min(index, DeviceModel.radialItems.length)
+                        }
+                        onActionDoubleClicked: function(index) {
+                            if (index < DeviceModel.radialItems.length)
+                                editor.editEntry(index)
+                            else
+                                editor.beginCreate("existing")
                         }
                     }
                 }
@@ -136,7 +167,7 @@ Item {
 
         Rectangle {
             visible: root.wideLayout
-            Layout.preferredWidth: 410
+            Layout.preferredWidth: 450
             Layout.fillHeight: true
             color: Theme.background
             border.color: Theme.border

@@ -46,7 +46,7 @@ else()
         DetailPanel KeystrokeCapture ButtonCallout ActionsPanel
         DeviceCard DeviceRender AppProfileBar Toast EditorToolbar
         EditableText ConflictBanner DiffModal HotspotControl RadialMenuRing
-        RadialActionIcon RadialMenuEditor RadialActionCatalog)
+        RadialActionIcon RadialMenuEditor RadialActionCatalog RadialMenuEditorRing)
         set_source_files_properties(qml/components/${_file}.qml
             PROPERTIES QT_RESOURCE_ALIAS qml/${_file}.qml)
     endforeach()
@@ -91,6 +91,7 @@ qt_add_qml_module(logitune-app-lib
         qml/components/RadialActionIcon.qml
         qml/components/RadialMenuEditor.qml
         qml/components/RadialActionCatalog.qml
+        qml/components/RadialMenuEditorRing.qml
         qml/pages/PointScrollPage.qml
         qml/pages/ButtonsPage.qml
         qml/pages/EasySwitchPage.qml

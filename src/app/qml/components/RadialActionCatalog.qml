@@ -12,7 +12,7 @@ Rectangle {
     signal chosen(var entry)
     signal customRequested(string kind)
 
-    color: Theme.background
+    color: Theme.dark ? "#080909" : Theme.background
 
     readonly property var categories: [
         {key: "launch", title: qsTr("Launch")},
@@ -79,7 +79,26 @@ Rectangle {
         RowLayout {
             Layout.fillWidth: true
             spacing: 12
-            Text { text: "⌘"; color: Theme.text; font.pixelSize: 23 }
+            Item {
+                Layout.preferredWidth: 24
+                Layout.preferredHeight: 24
+                Grid {
+                    anchors.centerIn: parent
+                    columns: 2
+                    spacing: 4
+                    Repeater {
+                        model: 4
+                        Rectangle {
+                            width: 7
+                            height: 7
+                            radius: 1
+                            color: "transparent"
+                            border.color: Theme.text
+                            border.width: 2
+                        }
+                    }
+                }
+            }
             Text {
                 Layout.fillWidth: true
                 text: qsTr("All actions")
@@ -127,6 +146,7 @@ Rectangle {
                 height: row.modelData.header ? 58 : 58
 
                 Button {
+                    id: categoryButton
                     anchors.fill: parent
                     visible: row.modelData.header
                     hoverEnabled: true
@@ -134,7 +154,7 @@ Rectangle {
                         radius: 8
                         color: row.modelData.expanded
                             ? (Theme.dark ? "#203634" : "#e7f7f5")
-                            : parent.hovered ? Theme.hoverBg : Theme.surface
+                            : categoryButton.hovered ? Theme.hoverBg : Theme.surface
                         border.color: Theme.border
                     }
                     contentItem: RowLayout {
@@ -158,6 +178,7 @@ Rectangle {
                 }
 
                 Button {
+                    id: actionButton
                     anchors.fill: parent
                     anchors.leftMargin: 10
                     anchors.rightMargin: 10
@@ -165,7 +186,7 @@ Rectangle {
                     hoverEnabled: true
                     background: Rectangle {
                         radius: 8
-                        color: parent.hovered ? Theme.hoverBg : Theme.cardBg
+                        color: actionButton.hovered ? Theme.hoverBg : Theme.cardBg
                         border.color: Theme.cardBorder
                     }
                     contentItem: RowLayout {
