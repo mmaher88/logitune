@@ -267,9 +267,9 @@ TEST(DeviceRegistry, ReturnsNullForUnknownPid) {
 TEST(DeviceRegistry, ReloadByPathRefreshesSingleDevice) {
     QTemporaryDir tmp;
     ASSERT_TRUE(tmp.isValid());
-    qputenv("XDG_DATA_HOME", tmp.path().toUtf8());
-    QDir().mkpath(tmp.path() + QStringLiteral("/logitune/devices/test"));
-    const QString descPath = tmp.path() + QStringLiteral("/logitune/devices/test/descriptor.json");
+    const QString deviceDir = tmp.path() + QStringLiteral("/test");
+    QDir().mkpath(deviceDir);
+    const QString descPath = deviceDir + QStringLiteral("/descriptor.json");
 
     auto write = [&](const QString &name) {
         QFile f(descPath);
@@ -282,6 +282,9 @@ TEST(DeviceRegistry, ReloadByPathRefreshesSingleDevice) {
     ASSERT_TRUE(write(QStringLiteral("Original")));
 
     logitune::DeviceRegistry reg;
+    auto customDevice = logitune::JsonDevice::load(deviceDir);
+    ASSERT_NE(customDevice, nullptr);
+    reg.registerDevice(std::move(customDevice));
     const auto *dev = reg.findByName(QStringLiteral("Original"));
     ASSERT_NE(dev, nullptr);
     const auto *jdev = dynamic_cast<const logitune::JsonDevice*>(dev);
@@ -293,8 +296,6 @@ TEST(DeviceRegistry, ReloadByPathRefreshesSingleDevice) {
 
     EXPECT_EQ(jdev->deviceName(), QStringLiteral("Mutated"));
     EXPECT_EQ(reg.findBySourcePath(srcPath), dev);
-
-    qunsetenv("XDG_DATA_HOME");
 }
 
 TEST(DeviceRegistry, ReloadUnknownPathReturnsFalse) {
