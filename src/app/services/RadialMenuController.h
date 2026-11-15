@@ -32,6 +32,8 @@ public:
 
     void begin(const RadialMenuConfig &config);
     Q_INVOKABLE void activate(int index);
+    Q_INVOKABLE void setHoveredIndex(int index);
+    void activateHovered();
     Q_INVOKABLE void cancel();
     Q_INVOKABLE void configureWindow(QWindow *window);
 
@@ -51,6 +53,7 @@ private:
     QPoint m_overlayPosition;
     QPoint m_cursorPosition;
     int m_requestId = 0;
+    int m_hoveredIndex = -2;
     bool m_active = false;
     bool m_visible = false;
     bool m_layerShell = false;

@@ -2,6 +2,7 @@
 #include <QMap>
 #include <QObject>
 #include <QPointer>
+#include <QElapsedTimer>
 #include <QString>
 #include "RadialMenuController.h"
 #include <cstdint>
@@ -78,6 +79,7 @@ private:
     QPointer<PhysicalDevice> m_radialDevice;
     QString m_radialSerial;
     uint16_t m_radialControl = 0;
+    QElapsedTimer m_radialPressTimer;
     QMap<QString, PerDeviceState> m_state;  // keyed by PhysicalDevice serial
 };
 

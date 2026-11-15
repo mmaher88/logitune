@@ -17,6 +17,7 @@ Window {
     RadialMenuRing {
         anchors.fill: parent
         entries: RadialMenu.items
+        onHoveredIndexChanged: RadialMenu.setHoveredIndex(hoveredIndex)
         onActivated: function(index) { RadialMenu.activate(index) }
         onCancelled: RadialMenu.cancel()
     }

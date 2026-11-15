@@ -62,12 +62,29 @@ void RadialMenuController::begin(const RadialMenuConfig &config)
     close(false);
     if (!m_desktop || !m_desktop->supportsActionRing() || !config.isValid()) return;
     m_config = config;
+    m_hoveredIndex = -2;
     m_active = true;
     emit itemsChanged();
     ++m_requestId;
     m_desktop->requestActionRingPlacement(
         m_requestId, QSize(kOverlaySize, kOverlaySize),
         QPoint(kOverlaySize / 2, 165));
+}
+
+void RadialMenuController::setHoveredIndex(int index)
+{
+    if (!m_active) return;
+    if (index < -2 || index >= m_config.items.size()) index = -2;
+    m_hoveredIndex = index;
+}
+
+void RadialMenuController::activateHovered()
+{
+    if (m_hoveredIndex == -1) {
+        cancel();
+        return;
+    }
+    activate(m_hoveredIndex);
 }
 
 void RadialMenuController::activate(int index)
@@ -90,6 +107,7 @@ void RadialMenuController::close(bool notifyDismissed)
     const bool changedState = m_active || m_visible;
     m_active = false;
     m_visible = false;
+    m_hoveredIndex = -2;
     if (changedState) emit changed();
     if (changedState && notifyDismissed) emit dismissed();
 }

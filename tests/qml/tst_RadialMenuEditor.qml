@@ -51,6 +51,15 @@ TestCase {
         verify(DeviceModel.radialItems.length >= 2)
     }
 
+    function test_ringHitZonesAreLargerThanPaintedButtons() {
+        var ring = createTemporaryObject(ringComponent, this)
+        verify(ring)
+
+        compare(ring.hitTest(200, 200), ring.centreTarget)
+        compare(ring.hitTest(300, 68), 0)
+        compare(ring.hitTest(0, 0), ring.noTarget)
+    }
+
     function test_installedApplicationBuildsLaunchAction() {
         var editor = createTemporaryObject(editorComponent, this)
         verify(editor)

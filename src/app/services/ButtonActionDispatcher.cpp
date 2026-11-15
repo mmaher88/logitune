@@ -78,7 +78,11 @@ void ButtonActionDispatcher::onDivertedButtonPressed(PhysicalDevice *device,
 
     if (!pressed && serial == m_radialSerial
         && (controlId == 0 || controlId == m_radialControl)) {
+        const bool heldToSelect = m_radialPressTimer.isValid()
+            && m_radialPressTimer.elapsed() >= 500;
         m_radialControl = 0;
+        m_radialPressTimer.invalidate();
+        if (heldToSelect) m_radialMenu.activateHovered();
         return;
     }
 
@@ -162,6 +166,7 @@ void ButtonActionDispatcher::onDivertedButtonPressed(PhysicalDevice *device,
         m_radialDevice = device;
         m_radialSerial = serial;
         m_radialControl = controlId;
+        m_radialPressTimer.start();
         m_radialMenu.begin(hwProfile.radialMenu);
         if (!m_radialMenu.isActive()) cancelRadialMenu();
         return;

@@ -1,4 +1,5 @@
 #include "services/ButtonActionDispatcherFixture.h"
+#include <QTest>
 
 using namespace logitune;
 using namespace logitune::test;
@@ -259,6 +260,21 @@ TEST_F(ButtonActionDispatcherFixture, RadialMenuReleaseLeavesOverlayOpenAndActiv
     EXPECT_TRUE(m_dispatcher->radialMenu()->visible());
 
     m_dispatcher->radialMenu()->activate(0);
+    EXPECT_FALSE(m_dispatcher->radialMenu()->visible());
+    EXPECT_EQ(m_injector->lastArg("injectKeystroke"), QStringLiteral("Ctrl+C"));
+}
+
+TEST_F(ButtonActionDispatcherFixture, HeldRadialMenuReleaseActivatesHoveredItem) {
+    attachMockSession();
+    m_desktop->setSupportsActionRing(true);
+    setProfileButton(hwProfile(), 3, {ButtonAction::RadialMenu, {}});
+
+    m_dispatcher->onDivertedButtonPressed(m_physical, kBackCid, true);
+    ASSERT_TRUE(m_dispatcher->radialMenu()->visible());
+    m_dispatcher->radialMenu()->setHoveredIndex(0);
+    QTest::qWait(510);
+    m_dispatcher->onDivertedButtonPressed(m_physical, kBackCid, false);
+
     EXPECT_FALSE(m_dispatcher->radialMenu()->visible());
     EXPECT_EQ(m_injector->lastArg("injectKeystroke"), QStringLiteral("Ctrl+C"));
 }

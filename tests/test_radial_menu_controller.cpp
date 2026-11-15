@@ -60,6 +60,41 @@ TEST(RadialMenuController, ActivationClosesBeforeEmittingAction)
     EXPECT_EQ(fired.payload, QStringLiteral("Ctrl+C"));
 }
 
+TEST(RadialMenuController, HeldReleaseActivatesHoveredItem)
+{
+    MockDesktop desktop;
+    desktop.setSupportsActionRing(true);
+    RadialMenuController controller(&desktop);
+    ButtonAction fired;
+    QObject::connect(&controller, &RadialMenuController::triggered,
+                     [&fired](const ButtonAction &action) { fired = action; });
+
+    controller.begin(RadialMenuConfig::defaults());
+    controller.setHoveredIndex(1);
+    controller.activateHovered();
+
+    EXPECT_FALSE(controller.visible());
+    EXPECT_EQ(fired.type, ButtonAction::Keystroke);
+    EXPECT_EQ(fired.payload, QStringLiteral("Ctrl+V"));
+}
+
+TEST(RadialMenuController, HeldReleaseOnCentreCancels)
+{
+    MockDesktop desktop;
+    desktop.setSupportsActionRing(true);
+    RadialMenuController controller(&desktop);
+    bool fired = false;
+    QObject::connect(&controller, &RadialMenuController::triggered,
+                     [&fired](const ButtonAction &) { fired = true; });
+
+    controller.begin(RadialMenuConfig::defaults());
+    controller.setHoveredIndex(-1);
+    controller.activateHovered();
+
+    EXPECT_FALSE(controller.visible());
+    EXPECT_FALSE(fired);
+}
+
 TEST(KDeDesktop, ActionRingPlacementClampsToAvailableGeometry)
 {
     const QRect available(100, 50, 1000, 700);
