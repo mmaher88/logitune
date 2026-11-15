@@ -25,6 +25,7 @@ target_sources(logitune-core PRIVATE
     hidpp/capabilities/ForceSensingCapability.cpp
     ProfileEngine.cpp
     RadialMenuConfig.cpp
+    PanelSettings.cpp
     ActionExecutor.cpp
     DeviceRegistry.cpp
     devices/DescriptorWriter.cpp
