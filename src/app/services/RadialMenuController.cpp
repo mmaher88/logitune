@@ -48,12 +48,23 @@ RadialMenuController::RadialMenuController(IDesktopIntegration *desktop, QObject
 
 QVariantList RadialMenuController::items() const
 {
+    const auto toVariant = [](const RadialMenuItem &item) {
+        QVariantList children;
+        children.reserve(item.children.size());
+        for (const RadialMenuItem &child : item.children) {
+            children.push_back(QVariantMap{
+                {QStringLiteral("label"), child.label},
+                {QStringLiteral("action"), child.action.serialize()},
+            });
+        }
+        return QVariantMap{{QStringLiteral("label"), item.label},
+                           {QStringLiteral("action"), item.action.serialize()},
+                           {QStringLiteral("children"), children}};
+    };
     QVariantList result;
     result.reserve(m_config.items.size());
-    for (const RadialMenuItem &item : m_config.items) {
-        result.push_back(QVariantMap{{QStringLiteral("label"), item.label},
-                                     {QStringLiteral("action"), item.action.serialize()}});
-    }
+    for (const RadialMenuItem &item : m_config.items)
+        result.push_back(toVariant(item));
     return result;
 }
 
@@ -63,19 +74,24 @@ void RadialMenuController::begin(const RadialMenuConfig &config)
     if (!m_desktop || !m_desktop->supportsActionRing() || !config.isValid()) return;
     m_config = config;
     m_hoveredIndex = -2;
+    m_hoveredChildIndex = -1;
     m_active = true;
     emit itemsChanged();
     ++m_requestId;
     m_desktop->requestActionRingPlacement(
         m_requestId, QSize(kOverlaySize, kOverlaySize),
-        QPoint(kOverlaySize / 2, 165));
+        QPoint(kOverlaySize / 2, kOverlaySize / 2));
 }
 
-void RadialMenuController::setHoveredIndex(int index)
+void RadialMenuController::setHoveredTarget(int index, int childIndex)
 {
     if (!m_active) return;
     if (index < -2 || index >= m_config.items.size()) index = -2;
+    if (index < 0 || childIndex < 0
+        || childIndex >= m_config.items.at(index).children.size())
+        childIndex = -1;
     m_hoveredIndex = index;
+    m_hoveredChildIndex = childIndex;
 }
 
 void RadialMenuController::activateHovered()
@@ -84,13 +100,17 @@ void RadialMenuController::activateHovered()
         cancel();
         return;
     }
-    activate(m_hoveredIndex);
+    activate(m_hoveredIndex, m_hoveredChildIndex);
 }
 
-void RadialMenuController::activate(int index)
+void RadialMenuController::activate(int index, int childIndex)
 {
     if (!m_visible || index < 0 || index >= m_config.items.size()) return;
-    const ButtonAction action = m_config.items.at(index).action;
+    const RadialMenuItem &item = m_config.items.at(index);
+    if (item.isFolder() && childIndex < 0) return;
+    if (childIndex >= item.children.size()) return;
+    const ButtonAction action = childIndex >= 0
+        ? item.children.at(childIndex).action : item.action;
     close(false);
     emit triggered(action);
 }
@@ -108,6 +128,7 @@ void RadialMenuController::close(bool notifyDismissed)
     m_active = false;
     m_visible = false;
     m_hoveredIndex = -2;
+    m_hoveredChildIndex = -1;
     if (changedState) emit changed();
     if (changedState && notifyDismissed) emit dismissed();
 }

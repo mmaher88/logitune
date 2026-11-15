@@ -53,7 +53,7 @@ TEST(RadialMenuController, ActivationClosesBeforeEmittingAction)
 
     controller.begin(RadialMenuConfig::defaults());
     ASSERT_TRUE(controller.visible());
-    controller.activate(0);
+    controller.activate(0, -1);
 
     EXPECT_FALSE(visibleWhileEmitting);
     EXPECT_EQ(fired.type, ButtonAction::Keystroke);
@@ -66,11 +66,15 @@ TEST(RadialMenuController, HeldReleaseActivatesHoveredItem)
     desktop.setSupportsActionRing(true);
     RadialMenuController controller(&desktop);
     ButtonAction fired;
+    int firedCount = 0;
     QObject::connect(&controller, &RadialMenuController::triggered,
-                     [&fired](const ButtonAction &action) { fired = action; });
+                     [&fired, &firedCount](const ButtonAction &action) {
+        fired = action;
+        ++firedCount;
+    });
 
     controller.begin(RadialMenuConfig::defaults());
-    controller.setHoveredIndex(1);
+    controller.setHoveredTarget(1, -1);
     controller.activateHovered();
 
     EXPECT_FALSE(controller.visible());
@@ -88,23 +92,54 @@ TEST(RadialMenuController, HeldReleaseOnCentreCancels)
                      [&fired](const ButtonAction &) { fired = true; });
 
     controller.begin(RadialMenuConfig::defaults());
-    controller.setHoveredIndex(-1);
+    controller.setHoveredTarget(-1, -1);
     controller.activateHovered();
 
     EXPECT_FALSE(controller.visible());
     EXPECT_FALSE(fired);
 }
 
+TEST(RadialMenuController, FolderParentStaysOpenAndChildActivates)
+{
+    MockDesktop desktop;
+    desktop.setSupportsActionRing(true);
+    RadialMenuController controller(&desktop);
+    RadialMenuConfig config;
+    config.items[0] = {
+        QStringLiteral("Clipboard"), {ButtonAction::Default, {}}, {
+            {QStringLiteral("Copy"), {ButtonAction::Keystroke, QStringLiteral("Ctrl+C")}},
+            {QStringLiteral("Paste"), {ButtonAction::Keystroke, QStringLiteral("Ctrl+V")}},
+        }};
+    ButtonAction fired;
+    int firedCount = 0;
+    QObject::connect(&controller, &RadialMenuController::triggered,
+                     [&fired, &firedCount](const ButtonAction &action) {
+        fired = action;
+        ++firedCount;
+    });
+
+    controller.begin(config);
+    controller.activate(0, -1);
+    EXPECT_TRUE(controller.visible());
+    EXPECT_EQ(firedCount, 0);
+
+    controller.setHoveredTarget(0, 1);
+    controller.activateHovered();
+    EXPECT_FALSE(controller.visible());
+    EXPECT_EQ(firedCount, 1);
+    EXPECT_EQ(fired.serialize(), QStringLiteral("keystroke:Ctrl+V"));
+}
+
 TEST(KDeDesktop, ActionRingPlacementClampsToAvailableGeometry)
 {
     const QRect available(100, 50, 1000, 700);
-    const QSize size(380, 380);
-    const QPoint anchor(190, 165);
+    const QSize size(520, 520);
+    const QPoint anchor(260, 260);
 
     EXPECT_EQ(KDeDesktop::actionRingPlacement(QPoint(150, 80), available, size, anchor),
               QPoint(100, 50));
     EXPECT_EQ(KDeDesktop::actionRingPlacement(QPoint(1090, 740), available, size, anchor),
-              QPoint(720, 370));
+              QPoint(580, 230));
     EXPECT_EQ(KDeDesktop::actionRingPlacement(QPoint(600, 400), available, size, anchor),
-              QPoint(410, 235));
+              QPoint(340, 140));
 }

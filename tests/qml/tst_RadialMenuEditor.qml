@@ -18,7 +18,10 @@ TestCase {
             height: 400
             editing: true
             entries: [
-                {label: "Copy", action: "keystroke:Ctrl+C"},
+                {label: "Clipboard", action: "default", children: [
+                    {label: "Copy", action: "keystroke:Ctrl+C"},
+                    {label: "Paste", action: "keystroke:Ctrl+V"}
+                ]},
                 {label: "Paste", action: "keystroke:Ctrl+V"}
             ]
         }
@@ -55,9 +58,26 @@ TestCase {
         var ring = createTemporaryObject(ringComponent, this)
         verify(ring)
 
-        compare(ring.hitTest(200, 200), ring.centreTarget)
-        compare(ring.hitTest(300, 68), 0)
-        compare(ring.hitTest(0, 0), ring.noTarget)
+        compare(ring.hitTest(200, 200).index, ring.centreTarget)
+        compare(ring.hitTest(200, 90).index, 0)
+        compare(ring.hitTest(0, 0).index, ring.noTarget)
+    }
+
+    function test_submenuOwnsOuterThirtyPercentAndParentDoesNotActivateChild() {
+        var ring = createTemporaryObject(ringComponent, this)
+        verify(ring)
+
+        ring.updateHover(200, 90)
+        compare(ring.expandedIndex, 0)
+        compare(ring.hoveredChildIndex, -1)
+
+        var child = ring.childCentre(0, 0, 2)
+        var dx = child.x - 200
+        var dy = child.y - 200
+        var scale = (ring.submenuBoundary + 2) / ring.childRadius
+        ring.updateHover(200 + dx * scale, 200 + dy * scale)
+        compare(ring.hoveredIndex, 0)
+        compare(ring.hoveredChildIndex, 0)
     }
 
     function test_installedApplicationBuildsLaunchAction() {

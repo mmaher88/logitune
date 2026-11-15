@@ -164,7 +164,7 @@ TEST_F(DeviceRoutingTest, ActionRingUsesTheProfileOfItsOriginatingMouse) {
 
     emit b->divertedButtonPressed(kBackCid, true);
     ASSERT_TRUE(m_ctrl->radialMenu()->visible());
-    m_ctrl->radialMenu()->activate(0);
+    m_ctrl->radialMenu()->activate(0, -1);
 
     EXPECT_EQ(m_injector->lastArg(QStringLiteral("injectKeystroke")),
               QStringLiteral("Ctrl+Z"));

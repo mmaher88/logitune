@@ -31,8 +31,8 @@ public:
     QPoint cursorPosition() const { return m_cursorPosition; }
 
     void begin(const RadialMenuConfig &config);
-    Q_INVOKABLE void activate(int index);
-    Q_INVOKABLE void setHoveredIndex(int index);
+    Q_INVOKABLE void activate(int index, int childIndex);
+    Q_INVOKABLE void setHoveredTarget(int index, int childIndex);
     void activateHovered();
     Q_INVOKABLE void cancel();
     Q_INVOKABLE void configureWindow(QWindow *window);
@@ -45,7 +45,7 @@ signals:
 
 private:
     void close(bool notifyDismissed);
-    static constexpr int kOverlaySize = 380;
+    static constexpr int kOverlaySize = 520;
     IDesktopIntegration *m_desktop = nullptr;
     QPointer<QWindow> m_window;
     RadialMenuConfig m_config;
@@ -54,6 +54,7 @@ private:
     QPoint m_cursorPosition;
     int m_requestId = 0;
     int m_hoveredIndex = -2;
+    int m_hoveredChildIndex = -1;
     bool m_active = false;
     bool m_visible = false;
     bool m_layerShell = false;

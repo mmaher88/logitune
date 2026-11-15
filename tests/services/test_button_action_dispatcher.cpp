@@ -259,7 +259,7 @@ TEST_F(ButtonActionDispatcherFixture, RadialMenuReleaseLeavesOverlayOpenAndActiv
     m_dispatcher->onDivertedButtonPressed(m_physical, kBackCid, false);
     EXPECT_TRUE(m_dispatcher->radialMenu()->visible());
 
-    m_dispatcher->radialMenu()->activate(0);
+    m_dispatcher->radialMenu()->activate(0, -1);
     EXPECT_FALSE(m_dispatcher->radialMenu()->visible());
     EXPECT_EQ(m_injector->lastArg("injectKeystroke"), QStringLiteral("Ctrl+C"));
 }
@@ -271,7 +271,7 @@ TEST_F(ButtonActionDispatcherFixture, HeldRadialMenuReleaseActivatesHoveredItem)
 
     m_dispatcher->onDivertedButtonPressed(m_physical, kBackCid, true);
     ASSERT_TRUE(m_dispatcher->radialMenu()->visible());
-    m_dispatcher->radialMenu()->setHoveredIndex(0);
+    m_dispatcher->radialMenu()->setHoveredTarget(0, -1);
     QTest::qWait(510);
     m_dispatcher->onDivertedButtonPressed(m_physical, kBackCid, false);
 

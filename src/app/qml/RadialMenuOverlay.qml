@@ -4,8 +4,8 @@ import Logitune
 
 Window {
     id: overlay
-    width: 380
-    height: 380
+    width: 520
+    height: 520
     x: RadialMenu.overlayPosition.x
     y: RadialMenu.overlayPosition.y
     visible: RadialMenu.visible
@@ -17,8 +17,9 @@ Window {
     RadialMenuRing {
         anchors.fill: parent
         entries: RadialMenu.items
-        onHoveredIndexChanged: RadialMenu.setHoveredIndex(hoveredIndex)
-        onActivated: function(index) { RadialMenu.activate(index) }
+        onHoveredIndexChanged: RadialMenu.setHoveredTarget(hoveredIndex, hoveredChildIndex)
+        onHoveredChildIndexChanged: RadialMenu.setHoveredTarget(hoveredIndex, hoveredChildIndex)
+        onActivated: function(index, childIndex) { RadialMenu.activate(index, childIndex) }
         onCancelled: RadialMenu.cancel()
     }
 }
