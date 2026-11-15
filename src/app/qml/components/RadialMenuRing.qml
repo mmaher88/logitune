@@ -12,6 +12,10 @@ Item {
     property int hoveredIndex: noTarget
     property int hoveredChildIndex: -1
     property int expandedIndex: -1
+    property int pressedIndex: noTarget
+    property int pressedChildIndex: -1
+    property real adjustmentDragX: 0
+    property bool adjustedDuringPress: false
     readonly property real centreHitRadius: 24
     // Adapted from schultz-dev0/logitune#183: the selectable area is much
     // larger than the painted pill so precise pointer movement is unnecessary.
@@ -125,6 +129,44 @@ Item {
         return entries[hoveredIndex]
     }
 
+    function entryAt(index, childIndex) {
+        if (index < 0 || index >= entries.length) return null
+        if (childIndex >= 0) {
+            var children = entries[index].children || []
+            return childIndex < children.length ? children[childIndex] : null
+        }
+        return entries[index]
+    }
+
+    function beginPress(x, y) {
+        updateHover(x, y)
+        pressedIndex = hoveredIndex
+        pressedChildIndex = hoveredChildIndex
+        adjustmentDragX = x
+        adjustedDuringPress = false
+    }
+
+    function dragPressedAdjustment(x) {
+        var entry = entryAt(pressedIndex, pressedChildIndex)
+        if (!entry || entry.adjustment !== "volume") return false
+        var steps = Math.trunc((x - adjustmentDragX) / 12)
+        if (steps !== 0) {
+            adjustmentDragX += steps * 12
+            adjustedDuringPress = true
+            var direction = steps > 0 ? 1 : -1
+            for (var i = 0; i < Math.abs(steps); ++i)
+                adjusted(pressedIndex, pressedChildIndex, direction)
+        }
+        return true
+    }
+
+    function finishPress() {
+        if (!adjustedDuringPress) chooseHovered()
+        pressedIndex = noTarget
+        pressedChildIndex = -1
+        adjustedDuringPress = false
+    }
+
     function adjustHovered(steps) {
         var entry = hoveredEntry()
         if (!entry || entry.adjustment !== "volume" || steps === 0) return false
@@ -137,14 +179,21 @@ Item {
         enabled: !ring.editing
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton
+        onPressed: function(mouse) { ring.beginPress(mouse.x, mouse.y) }
         onPositionChanged: function(mouse) {
-            ring.updateHover(mouse.x, mouse.y)
+            if (!pressed || !ring.dragPressedAdjustment(mouse.x))
+                ring.updateHover(mouse.x, mouse.y)
         }
         onExited: {
             ring.hoveredIndex = ring.noTarget
             ring.hoveredChildIndex = -1
         }
-        onClicked: ring.chooseHovered()
+        onClicked: ring.finishPress()
+        onCanceled: {
+            ring.pressedIndex = ring.noTarget
+            ring.pressedChildIndex = -1
+            ring.adjustedDuringPress = false
+        }
         onWheel: function(wheel) {
             if (ring.adjustHovered(wheel.angleDelta.y)) wheel.accepted = true
         }
@@ -236,6 +285,19 @@ Item {
                     color: Theme.text
                     font.pixelSize: 11
                 }
+            }
+
+            Text {
+                visible: entryDelegate.selected
+                    && entryDelegate.modelData.adjustment === "volume"
+                    && !ring.editing
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: parent.height + 36
+                text: qsTr("Scroll or drag sideways")
+                color: Theme.textSecondary
+                style: Text.Outline
+                styleColor: Theme.background
+                font.pixelSize: 10
             }
         }
     }

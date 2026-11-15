@@ -165,6 +165,28 @@ TestCase {
         verify(emitted)
     }
 
+    function test_volumeAdjustmentSupportsHorizontalDrag() {
+        var ring = createTemporaryObject(ringComponent, this)
+        verify(ring)
+        ring.entries = [
+            {label: "Volume", action: "default", adjustment: "volume"},
+            {label: "Paste", action: "keystroke:Ctrl+V"}
+        ]
+        var emittedSteps = 0
+        ring.adjusted.connect(function(index, child, steps) {
+            compare(index, 0)
+            compare(child, -1)
+            emittedSteps += steps
+        })
+
+        ring.beginPress(200, 90)
+        verify(ring.dragPressedAdjustment(225))
+        compare(emittedSteps, 2)
+        verify(ring.adjustedDuringPress)
+        ring.finishPress()
+        compare(ring.pressedIndex, ring.noTarget)
+    }
+
     function test_volumeAdjustmentIsRecognizedByEditor() {
         var editor = createTemporaryObject(editorComponent, this)
         verify(editor)
