@@ -37,6 +37,16 @@ TEST_F(DeviceModelTest, BatteryStatusTextDefault) {
     EXPECT_EQ(model.batteryStatusText(), QStringLiteral("Battery: 0%"));
 }
 
+TEST_F(DeviceModelTest, PanelSettingsAreUnsupportedWithoutADevice) {
+    EXPECT_FALSE(model.hapticsSupported());
+    EXPECT_FALSE(model.hapticsEnabled());
+    EXPECT_EQ(model.hapticsLevel(), 0);
+    EXPECT_FALSE(model.panelForceSupported());
+    EXPECT_EQ(model.panelForce(), 0);
+    EXPECT_EQ(model.panelForceMin(), 0);
+    EXPECT_EQ(model.panelForceMax(), 0);
+}
+
 // ---------------------------------------------------------------------------
 // setDisplayValues
 // ---------------------------------------------------------------------------
@@ -454,6 +464,14 @@ TEST_F(DeviceModelWithDeviceTest, DPIHardwareChangeEmitsProperty) {
 
     QSignalSpy spy(&model, &DeviceModel::currentDPIChanged);
     emit m_pd->currentDPIChanged();
+
+    EXPECT_EQ(spy.count(), 1);
+}
+
+TEST_F(DeviceModelWithDeviceTest, PanelHardwareChangeEmitsProperty) {
+    QSignalSpy spy(&model, &DeviceModel::panelSettingsChanged);
+
+    emit m_pd->panelSettingsChanged();
 
     EXPECT_EQ(spy.count(), 1);
 }

@@ -122,6 +122,7 @@ void DeviceModel::setSelectedIndex(int index)
     emit selectedBatteryChanged();
     emit settingsReloaded();
     emit deviceConnectedChanged();
+    emit panelSettingsChanged();
 }
 
 QString DeviceModel::selectedDeviceId() const
@@ -202,6 +203,11 @@ void DeviceModel::addPhysicalDevice(PhysicalDevice *device)
         m_hasDisplayValues = false;
         emit currentDPIChanged();
     });
+    connect(device, &PhysicalDevice::panelSettingsChanged, this,
+            [this, device]() {
+        if (device == selectedDevice())
+            emit panelSettingsChanged();
+    });
 
     // If the device is already connected at the time of addition, insert
     // its row immediately. Otherwise we wait for the first connect
@@ -246,6 +252,7 @@ void DeviceModel::insertRow(PhysicalDevice *device)
         emit selectedBatteryChanged();
         emit settingsReloaded();
         emit deviceConnectedChanged();
+        emit panelSettingsChanged();
     } else if (m_selectedIndex >= 0 && insertAt <= m_selectedIndex) {
         // A row landed in front of the selection. Keep the same mouse
         // selected; only its row number moved, so QML must re-read it.
@@ -280,6 +287,7 @@ void DeviceModel::removeRow(PhysicalDevice *device)
         emit selectedBatteryChanged();
         emit settingsReloaded();
         emit deviceConnectedChanged();
+        emit panelSettingsChanged();
     } else if (shiftsSelection) {
         emit selectedChanged();
     }
@@ -501,6 +509,60 @@ int DeviceModel::smartShiftThreshold() const
     if (m_hasDisplayValues) return m_displaySmartShiftThreshold;
     auto *s = selectedDevice();
     return s ? s->smartShiftThreshold() : 128;
+}
+
+bool DeviceModel::hapticsSupported() const
+{
+    auto *device = selectedDevice();
+    return device && device->hapticsSupported();
+}
+
+bool DeviceModel::hapticsEnabled() const
+{
+    auto *device = selectedDevice();
+    return device && device->hapticsEnabled();
+}
+
+int DeviceModel::hapticsLevel() const
+{
+    auto *device = selectedDevice();
+    return device ? device->hapticsLevel() : 0;
+}
+
+bool DeviceModel::hapticsFourLevelsOnly() const
+{
+    auto *device = selectedDevice();
+    return device && device->hapticsFourLevelsOnly();
+}
+
+bool DeviceModel::panelForceSupported() const
+{
+    auto *device = selectedDevice();
+    return device && device->panelForceSupported();
+}
+
+int DeviceModel::panelForce() const
+{
+    auto *device = selectedDevice();
+    return device ? device->panelForce() : 0;
+}
+
+int DeviceModel::panelForceMin() const
+{
+    auto *device = selectedDevice();
+    return device ? device->panelForceMin() : 0;
+}
+
+int DeviceModel::panelForceMax() const
+{
+    auto *device = selectedDevice();
+    return device ? device->panelForceMax() : 0;
+}
+
+int DeviceModel::panelForceDefault() const
+{
+    auto *device = selectedDevice();
+    return device ? device->panelForceDefault() : 0;
 }
 
 QString DeviceModel::activeProfileName() const
@@ -746,6 +808,20 @@ void DeviceModel::setDPI(int value)
 void DeviceModel::setSmartShift(bool enabled, int threshold)
 {
     emit smartShiftChangeRequested(enabled, threshold);
+}
+
+void DeviceModel::setHaptics(bool enabled, int level)
+{
+    auto *device = selectedDevice();
+    if (device && device->primary())
+        device->primary()->setHaptics(enabled, level);
+}
+
+void DeviceModel::setPanelForce(int force)
+{
+    auto *device = selectedDevice();
+    if (device && device->primary())
+        device->primary()->setPanelForce(force);
 }
 
 bool DeviceModel::scrollHiRes() const
