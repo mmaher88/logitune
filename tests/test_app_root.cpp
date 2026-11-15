@@ -503,7 +503,7 @@ TEST_F(AppRootFixture, CarouselSwitchToFewerControlsShrinksButtonModel) {
     deviceModel().setSelectedIndex(idxMx4);
     ASSERT_EQ(buttonModel().rowCount(), 9);
     EXPECT_EQ(buttonModel().actionNameForButton(8),
-              QStringLiteral("Haptic thumb pad"));
+              QStringLiteral("Haptic button"));
 
     // 9 -> 8: row 8 must be gone, not left holding CID 0x01A0.
     deviceModel().setSelectedIndex(0);
