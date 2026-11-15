@@ -3,7 +3,9 @@
 #include <QGuiApplication>
 #include <QMargins>
 #include <QScreen>
+#include <QSettings>
 #include <QWindow>
+#include <algorithm>
 
 #ifdef LOGITUNE_LAYER_SHELL
 #include <LayerShellQt/Window>
@@ -14,6 +16,8 @@ namespace logitune {
 RadialMenuController::RadialMenuController(IDesktopIntegration *desktop, QObject *parent)
     : QObject(parent), m_desktop(desktop)
 {
+    m_sizeIndex = std::clamp(QSettings().value(QStringLiteral("ActionRing/size"), 1).toInt(),
+                             0, 2);
     if (!m_desktop) return;
     connect(m_desktop, &IDesktopIntegration::actionRingPlacementReady, this,
             [this](int requestId, const QPoint &position, const QRect &screenGeometry,
@@ -43,6 +47,20 @@ RadialMenuController::RadialMenuController(IDesktopIntegration *desktop, QObject
             [this](int requestId) {
         if (m_active && requestId == m_requestId) cancel();
     });
+}
+
+qreal RadialMenuController::ringScale() const
+{
+    static constexpr qreal scales[] = {0.85, 1.0, 1.15};
+    return scales[m_sizeIndex];
+}
+
+void RadialMenuController::setSizeIndex(int index)
+{
+    if (index < 0 || index > 2 || index == m_sizeIndex) return;
+    m_sizeIndex = index;
+    QSettings().setValue(QStringLiteral("ActionRing/size"), index);
+    emit sizeChanged();
 }
 
 QVariantList RadialMenuController::items() const

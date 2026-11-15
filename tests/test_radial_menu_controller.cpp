@@ -20,6 +20,22 @@ TEST(RadialMenuController, UnsupportedDesktopNeverOpens)
     EXPECT_EQ(desktop.lastPlacementRequest(), -1);
 }
 
+TEST(RadialMenuController, RingSizeIsAlwaysWithinSupportedRange)
+{
+    MockDesktop desktop;
+    RadialMenuController controller(&desktop);
+    EXPECT_GE(controller.sizeIndex(), 0);
+    EXPECT_LE(controller.sizeIndex(), 2);
+    EXPECT_GE(controller.ringScale(), 0.85);
+    EXPECT_LE(controller.ringScale(), 1.15);
+
+    const int original = controller.sizeIndex();
+    controller.setSizeIndex(-1);
+    EXPECT_EQ(controller.sizeIndex(), original);
+    controller.setSizeIndex(3);
+    EXPECT_EQ(controller.sizeIndex(), original);
+}
+
 TEST(RadialMenuController, OpensOnlyAfterDesktopPlacementCompletes)
 {
     MockDesktop desktop;

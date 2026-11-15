@@ -45,6 +45,17 @@ Item {
                 }
             }
             Item { Layout.fillWidth: true }
+            Label {
+                text: qsTr("Ring size")
+                color: Theme.textSecondary
+            }
+            ComboBox {
+                id: sizeSelector
+                model: [qsTr("Small"), qsTr("Medium"), qsTr("Large")]
+                currentIndex: RadialMenu.sizeIndex
+                Accessible.name: qsTr("Action Ring size")
+                onActivated: function(index) { RadialMenu.setSizeIndex(index) }
+            }
         }
 
         Rectangle {
@@ -102,6 +113,7 @@ Item {
                             height: width
                             entries: DeviceModel.radialItems
                             editing: true
+                            sizeScale: RadialMenu.ringScale
                             onActionClicked: function(index) { editor.editEntry(index) }
                         }
                     }

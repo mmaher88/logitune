@@ -8,6 +8,7 @@
 #include "models/ActionModel.h"
 #include "models/ProfileModel.h"
 #include "models/SettingsModel.h"
+#include "services/RadialMenuController.h"
 #include "logging/LogManager.h"
 
 Q_IMPORT_QML_PLUGIN(LogitunePlugin)
@@ -34,6 +35,7 @@ public slots:
         engine->rootContext()->setContextProperty("RadialActionModel", &m_radialActionModel);
         engine->rootContext()->setContextProperty("ProfileModel",  &m_profileModel);
         engine->rootContext()->setContextProperty("SettingsModel", &m_settingsModel);
+        engine->rootContext()->setContextProperty("RadialMenu", &m_radialMenu);
 
         m_deviceModel.setDisplayValues(1000, true, 50, true, false, "scroll");
     }
@@ -45,6 +47,7 @@ private:
     logitune::ActionModel  m_radialActionModel;
     logitune::ProfileModel  m_profileModel;
     logitune::SettingsModel m_settingsModel;
+    logitune::RadialMenuController m_radialMenu{nullptr};
 };
 
 QUICK_TEST_MAIN_WITH_SETUP(logitune_qml, QmlTestSetup)

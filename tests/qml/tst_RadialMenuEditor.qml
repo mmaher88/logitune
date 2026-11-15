@@ -73,6 +73,7 @@ TestCase {
         var ring = createTemporaryObject(ringComponent, this)
         verify(ring)
         verify(ring.open)
+        compare(ring.sizeScale, 1)
 
         compare(ring.hitTest(200, 200).index, ring.centreTarget)
         compare(ring.hitTest(200, 90).index, 0)

@@ -20,6 +20,8 @@ class RadialMenuController : public QObject {
     Q_PROPERTY(QPoint overlayPosition READ overlayPosition NOTIFY changed)
     Q_PROPERTY(QPoint cursorPosition READ cursorPosition NOTIFY changed)
     Q_PROPERTY(QPoint hubPosition READ hubPosition NOTIFY changed)
+    Q_PROPERTY(int sizeIndex READ sizeIndex WRITE setSizeIndex NOTIFY sizeChanged)
+    Q_PROPERTY(qreal ringScale READ ringScale NOTIFY sizeChanged)
 public:
     explicit RadialMenuController(IDesktopIntegration *desktop,
                                   QObject *parent = nullptr);
@@ -31,6 +33,8 @@ public:
     QPoint overlayPosition() const { return m_overlayPosition; }
     QPoint cursorPosition() const { return m_cursorPosition; }
     QPoint hubPosition() const { return m_cursorPosition - m_screenGeometry.topLeft(); }
+    int sizeIndex() const { return m_sizeIndex; }
+    qreal ringScale() const;
 
     void begin(const RadialMenuConfig &config);
     Q_INVOKABLE void activate(int index, int childIndex);
@@ -39,6 +43,7 @@ public:
     void activateHovered();
     Q_INVOKABLE void cancel();
     Q_INVOKABLE void configureWindow(QWindow *window);
+    Q_INVOKABLE void setSizeIndex(int index);
 
 signals:
     void changed();
@@ -47,6 +52,7 @@ signals:
     void adjustmentRequested(const QString &adjustment, int steps);
     void hoveredTargetChanged(int index, int childIndex);
     void dismissed();
+    void sizeChanged();
 
 private:
     void close(bool notifyDismissed);
@@ -60,6 +66,7 @@ private:
     int m_requestId = 0;
     int m_hoveredIndex = -2;
     int m_hoveredChildIndex = -1;
+    int m_sizeIndex = 1;
     bool m_active = false;
     bool m_visible = false;
     bool m_layerShell = false;

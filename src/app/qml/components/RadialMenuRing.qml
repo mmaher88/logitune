@@ -7,6 +7,7 @@ Item {
     property var entries: []
     property bool editing: false
     property bool open: true
+    property real sizeScale: 1
     readonly property int noTarget: -2
     readonly property int centreTarget: -1
     property int hoveredIndex: noTarget
@@ -31,7 +32,7 @@ Item {
     signal actionClicked(int index)
 
     opacity: open ? 1 : 0
-    scale: open ? 1 : 0.86
+    scale: (open ? 1 : 0.86) * sizeScale
     Behavior on opacity { NumberAnimation { duration: 125; easing.type: Easing.OutCubic } }
     Behavior on scale { NumberAnimation { duration: 125; easing.type: Easing.OutBack } }
 

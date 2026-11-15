@@ -30,6 +30,7 @@ Window {
         x: RadialMenu.hubPosition.x - width / 2
         y: RadialMenu.hubPosition.y - height / 2
         open: RadialMenu.visible
+        sizeScale: RadialMenu.ringScale
         entries: RadialMenu.items
         onHoveredIndexChanged: RadialMenu.setHoveredTarget(hoveredIndex, hoveredChildIndex)
         onHoveredChildIndexChanged: RadialMenu.setHoveredTarget(hoveredIndex, hoveredChildIndex)

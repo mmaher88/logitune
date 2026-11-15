@@ -130,6 +130,7 @@ ScrollView {
             Layout.preferredHeight: visible ? Math.min(300, root.availableWidth) : 0
             entries: DeviceModel.radialItems
             editing: true
+            sizeScale: RadialMenu.ringScale
             onActionClicked: function(index) { root.editEntry(index) }
         }
 
