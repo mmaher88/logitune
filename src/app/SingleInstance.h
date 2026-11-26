@@ -12,7 +12,8 @@ class SingleInstance : public QObject
 {
     Q_OBJECT
 public:
-    enum class Command { Show, Quit };
+    // None: become the primary if no instance runs, otherwise exit without contacting it.
+    enum class Command { Show, Quit, None };
     SingleInstance(const QString &lockPath, const QString &serverName);
 
     // An exit code means this launch must not initialize the devices or UI.

@@ -1,5 +1,6 @@
 #include "SingleInstance.h"
 
+#include <QDebug>
 #include <QElapsedTimer>
 #include <QLocalSocket>
 #include <QThread>
@@ -41,9 +42,18 @@ std::optional<int> SingleInstance::start(Command command)
         // Only the lock owner may remove a socket left by a crashed instance.
         QLocalServer::removeServer(m_serverName);
         if (!m_server.listen(m_serverName))
-            return 1;
+            qWarning() << "Single-instance socket unavailable, running lock-only:"
+                       << m_server.errorString();
         return std::nullopt;
     }
+
+    if (m_lockFile.error() != QLockFile::LockFailedError) {
+        qCritical() << "Could not create the single-instance lock" << m_lockFile.fileName()
+                    << "error" << m_lockFile.error();
+        return 1;
+    }
+    if (command == Command::None)
+        return 0;
 
     // A concurrent first launch may own the lock before its socket is ready.
     QElapsedTimer timeout;

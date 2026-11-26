@@ -7,6 +7,9 @@
 #include <malloc.h>
 #endif
 
+// QQuickCloseEvent is private; Qt 6.4 needs this to connect to QQuickWindow::closing.
+Q_DECLARE_OPAQUE_POINTER(QQuickCloseEvent *)
+
 namespace logitune {
 
 MainWindowController::MainWindowController(QQmlApplicationEngine &engine, bool dark)

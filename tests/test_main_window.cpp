@@ -30,6 +30,12 @@ class MainWindowTest : public ::testing::Test
 protected:
     void SetUp() override
     {
+#if QT_VERSION < QT_VERSION_CHECK(6, 5, 0)
+        // Qt 6.4 does not resolve the qmldir Theme singleton; register it as main.cpp does.
+        static const int themeType = qmlRegisterSingletonType(
+            QUrl(QStringLiteral("qrc:/Logitune/qml/Theme.qml")), "Logitune", 1, 0, "Theme");
+        Q_UNUSED(themeType);
+#endif
         engine.addImportPath("qrc:/");
         engine.rootContext()->setContextProperty("DeviceModel", &deviceModel);
         engine.rootContext()->setContextProperty("ButtonModel", &buttonModel);

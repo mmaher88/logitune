@@ -2,6 +2,7 @@
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QUuid>
+#include <QElapsedTimer>
 #include <QLocalSocket>
 #include <QFile>
 #include <QProcess>
@@ -76,4 +77,44 @@ TEST(SingleInstanceTest, QuitCommandLineWithoutPrimaryDoesNotStartApplication)
     EXPECT_EQ(process.exitCode(), 0) << process.readAllStandardError().constData();
     EXPECT_FALSE(QFile::exists(runtime.filePath("logitune.lock")));
     EXPECT_FALSE(QFile::exists(runtime.filePath("logitune")));
+}
+
+TEST(SingleInstanceTest, NoneWithPrimaryExitsSuccessfullyWithoutShowing)
+{
+    QTemporaryDir dir;
+    ASSERT_TRUE(dir.isValid());
+    const QString serverName = "logitune-test-" + QUuid::createUuid().toString(QUuid::WithoutBraces);
+    logitune::SingleInstance primary(dir.filePath("instance.lock"), serverName);
+    ASSERT_FALSE(primary.start().has_value());
+    QSignalSpy shown(&primary, &logitune::SingleInstance::showRequested);
+
+    logitune::SingleInstance secondary(dir.filePath("instance.lock"), serverName);
+    const auto exitCode = secondary.start(logitune::SingleInstance::Command::None);
+    ASSERT_TRUE(exitCode.has_value());
+    EXPECT_EQ(*exitCode, 0);
+    EXPECT_FALSE(shown.wait(300));
+}
+
+TEST(SingleInstanceTest, UnusableLockPathFailsWithoutWaitingForPrimary)
+{
+    QTemporaryDir dir;
+    ASSERT_TRUE(dir.isValid());
+    logitune::SingleInstance instance(dir.filePath("missing/instance.lock"),
+                                      dir.filePath("instance.sock"));
+    QElapsedTimer timer;
+    timer.start();
+    const auto exitCode = instance.start();
+    ASSERT_TRUE(exitCode.has_value());
+    EXPECT_EQ(*exitCode, 1);
+    EXPECT_LT(timer.elapsed(), 1000);
+}
+
+TEST(SingleInstanceTest, ListenFailureKeepsRunningLockOnly)
+{
+    QTemporaryDir dir;
+    ASSERT_TRUE(dir.isValid());
+    logitune::SingleInstance instance(dir.filePath("instance.lock"),
+                                      dir.filePath("missing/instance.sock"));
+    EXPECT_FALSE(instance.start().has_value());
+    EXPECT_TRUE(QFile::exists(dir.filePath("instance.lock")));
 }

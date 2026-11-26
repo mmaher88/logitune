@@ -3,6 +3,7 @@
 #include <QCommandLineParser>
 #include <QDir>
 #include <QDirIterator>
+#include <QFileInfo>
 #include <QSettings>
 #include <signal.h>
 #include <QQmlApplicationEngine>
@@ -93,13 +94,17 @@ int main(int argc, char *argv[])
     const bool editMode = parser.isSet(editOption);
     const bool startMinimized = parser.isSet(minimizedOption);
 
-    const QString runtimePath = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
+    QString runtimePath = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
+    if (runtimePath.isEmpty() || !QFileInfo(runtimePath).isWritable())
+        runtimePath = QStandardPaths::writableLocation(QStandardPaths::TempLocation);
     logitune::SingleInstance singleInstance(runtimePath + "/logitune.lock",
                                            runtimePath + "/logitune");
     QObject::connect(&singleInstance, &logitune::SingleInstance::quitRequested,
                      &app, &QCoreApplication::quit);
+    // An autostart launch while Logitune already runs must not pop the window up.
     const auto command = parser.isSet(quitOption) ? logitune::SingleInstance::Command::Quit
-                                                : logitune::SingleInstance::Command::Show;
+                       : startMinimized           ? logitune::SingleInstance::Command::None
+                                                  : logitune::SingleInstance::Command::Show;
     if (const auto exitCode = singleInstance.start(command)) {
         if (*exitCode != 0)
             qCritical() << "Could not start or contact the primary Logitune instance";
@@ -184,7 +189,6 @@ int main(int argc, char *argv[])
     // QML engine
     qCInfo(lcApp) << "Creating QML engine...";
     QQmlApplicationEngine engine;
-    QObject::connect(&engine, &QQmlApplicationEngine::quit, &app, &QCoreApplication::quit);
     qCInfo(lcApp) << "QML engine created";
 
     class IconProvider : public QQuickImageProvider {

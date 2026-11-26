@@ -231,7 +231,7 @@ Item {
                         if (trayBanner.trayStatus === "not-installed")
                             return "Run: " + DeviceModel.appIndicatorInstallCommand() + "\nThen log out and back in."
                         if (trayBanner.trayStatus === "disabled")
-                            return "Run: gnome-extensions enable appindicatorsupport@rgcjonas.gmail.com\nThen restart Logitune."
+                            return "Run: gnome-extensions enable appindicatorsupport@rgcjonas.gmail.com\nThen quit Logitune from Settings and start it again."
                         return ""
                     }
                     font.pixelSize: 11
