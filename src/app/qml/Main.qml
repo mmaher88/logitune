@@ -267,6 +267,7 @@ ApplicationWindow {
         HomeView {
             onDeviceClicked: mainStack.push(deviceViewComponent)
             onSettingsClicked: mainStack.push(appSettingsComponent)
+            onRadialMenuClicked: mainStack.push(radialMenuEditorPageComponent)
         }
     }
     Component {
@@ -280,6 +281,10 @@ ApplicationWindow {
         id: radialMenuEditorPageComponent
         RadialMenuEditorPage {
             onBackRequested: mainStack.pop()
+            onButtonsRequested: {
+                if (mainStack.depth > 2) mainStack.pop()
+                else mainStack.replace(deviceViewComponent)
+            }
         }
     }
 

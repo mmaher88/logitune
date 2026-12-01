@@ -9,6 +9,7 @@ ScrollView {
     clip: true
     property int editingIndex: -1
     property int editingChildIndex: -1
+    property int directFolderIndex: -1
     property string error: ""
     property string childError: ""
     property var installedApplications: []
@@ -16,6 +17,32 @@ ScrollView {
     property bool showPreview: true
     property bool showList: true
     property int selectedIndex: 0
+    property var undoItems: null
+    property var redoItems: null
+
+    Connections {
+        target: DeviceModel
+        function onActiveProfileNameChanged() { root.resetHistory() }
+        function onSelectedChanged() { root.resetHistory() }
+    }
+
+    function resetHistory() {
+        undoItems = null
+        redoItems = null
+        selectedIndex = 0
+        editDialog.close()
+        childDialog.close()
+    }
+
+    function restoreSnapshot(redo) {
+        var snapshot = redo ? redoItems : undoItems
+        if (snapshot === null) return
+        var before = DeviceModel.radialItems.slice()
+        if (!saveItems(snapshot)) return
+        undoItems = redo ? before : null
+        redoItems = redo ? null : before
+        selectedIndex = Math.min(selectedIndex, snapshot.length - 1)
+    }
 
     function refreshApplications() {
         installedApplications = DeviceModel.runningApplications()
@@ -73,7 +100,7 @@ ScrollView {
     }
 
     function beginCreate(kind) {
-        editingIndex = DeviceModel.radialItems.length
+        editingIndex = Math.min(selectedIndex, DeviceModel.radialItems.length)
         selectedIndex = editingIndex
         labelField.text = ""
         payloadField.text = ""
@@ -112,9 +139,26 @@ ScrollView {
     }
 
     function persist(items) {
+        var before = DeviceModel.radialItems.slice()
+        if (!saveItems(items)) return false
+        undoItems = before
+        redoItems = null
+        return true
+    }
+
+    function saveItems(items) {
         error = DeviceModel.saveRadialMenu(items)
             ? "" : qsTr("Enter a name and choose a valid action.")
         return error.length === 0
+    }
+
+    function persistEntries(entries, folderIndex) {
+        if (folderIndex < 0) return persist(entries)
+        var items = DeviceModel.radialItems.slice()
+        var folder = items[folderIndex]
+        if (!isFolder(folder)) return false
+        items[folderIndex] = Object.assign({}, folder, {children: entries})
+        return persist(items)
     }
 
     function editEntry(index) {
@@ -138,7 +182,17 @@ ScrollView {
         editDialog.open()
     }
 
+    function editFolderSlot(folderIndex, index, kind) {
+        editingChildren = DeviceModel.radialItems[folderIndex].children.slice()
+        editChild(index)
+        directFolderIndex = folderIndex
+        if (kind) childActionKind.currentIndex = kind === "keyboard" ? 1
+            : kind === "application" ? 2 : kind === "command" ? 3
+            : kind === "volume" ? 4 : kind === "brightness" ? 5 : 0
+    }
+
     function editChild(index) {
+        directFolderIndex = -1
         refreshApplications()
         editingChildIndex = index
         var child = index >= 0 ? editingChildren[index]
@@ -525,6 +579,11 @@ ScrollView {
                         if (adjustment.length) child.adjustment = adjustment
                         if (root.editingChildIndex < 0) children.push(child)
                         else children[root.editingChildIndex] = child
+                        if (root.directFolderIndex >= 0
+                                && !root.persistEntries(children, root.directFolderIndex)) {
+                            root.childError = root.error
+                            return
+                        }
                         root.editingChildren = children
                         root.childError = ""
                         childDialog.close()

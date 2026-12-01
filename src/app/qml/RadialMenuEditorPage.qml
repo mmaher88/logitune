@@ -7,11 +7,121 @@ import Logitune
 Item {
     id: root
     signal backRequested()
+    signal buttonsRequested()
     readonly property bool wideLayout: width >= 850
-    property var catalogActions: []
+    readonly property var catalogActions: editor.catalogEntries()
+    property var copiedRing: null
+    property var pendingRing: null
+    property int folderIndex: -1
+    readonly property var folder: folderIndex >= 0 ? DeviceModel.radialItems[folderIndex] : null
+    readonly property var activeEntries: folder && folder.children ? folder.children : DeviceModel.radialItems
+    readonly property bool hasSelection: editor.selectedIndex < activeEntries.length
+
+    component ToolbarButton: ToolButton {
+        id: button
+        property string glyph
+        property string hint
+        Accessible.name: hint
+        ToolTip.visible: hovered
+        ToolTip.text: hint
+        contentItem: RadialActionIcon {
+            implicitWidth: 24
+            implicitHeight: 24
+            glyphOverride: button.glyph
+            color: Theme.text
+        }
+    }
+
+    function removeSelected() {
+        if (!hasSelection || activeEntries.length <= 2) return
+        var items = activeEntries.slice()
+        items.splice(editor.selectedIndex, 1)
+        if (editor.persistEntries(items, folderIndex))
+            editor.selectedIndex = Math.min(editor.selectedIndex, items.length - 1)
+    }
+
+    function leaveFolder() {
+        editor.selectedIndex = Math.max(0, folderIndex)
+        folderIndex = -1
+    }
+
+    function editSelected(kind) {
+        if (folderIndex >= 0) {
+            editor.editFolderSlot(folderIndex, hasSelection ? editor.selectedIndex : -1,
+                                  kind || "")
+        } else if (hasSelection && !kind) {
+            editor.editEntry(editor.selectedIndex)
+        } else {
+            editor.beginCreate(kind || "existing")
+        }
+    }
+
+    function preset(index) {
+        function key(label, shortcut) {
+            return {label: label, action: "keystroke:" + shortcut}
+        }
+        var clipboard = {label: qsTr("Clipboard"), action: "default", children: [
+            key(qsTr("Copy"), "Ctrl+C"), key(qsTr("Paste"), "Ctrl+V"), key(qsTr("Cut"), "Ctrl+X")
+        ]}
+        if (index === 1)
+            return [key(qsTr("New tab"), "Ctrl+T"), key(qsTr("Reopen tab"), "Ctrl+Shift+T"),
+                key(qsTr("Next tab"), "Ctrl+Tab"), key(qsTr("Previous tab"), "Ctrl+Shift+Tab"),
+                key(qsTr("Address bar"), "Ctrl+L"), key(qsTr("Find"), "Ctrl+F"),
+                key(qsTr("Reload"), "Ctrl+R"), clipboard]
+        if (index === 2)
+            return [key(qsTr("New folder"), "Ctrl+Shift+N"), key(qsTr("Rename"), "F2"),
+                key(qsTr("Parent folder"), "Alt+Up"), key(qsTr("Hidden files"), "Ctrl+H"),
+                key(qsTr("Address bar"), "Ctrl+L"), key(qsTr("Select all"), "Ctrl+A"),
+                key(qsTr("New tab"), "Ctrl+T"), clipboard]
+        if (index === 3)
+            return [key(qsTr("Open file"), "Ctrl+P"), key(qsTr("Command palette"), "Ctrl+Shift+P"),
+                key(qsTr("Save"), "Ctrl+S"), key(qsTr("Find"), "Ctrl+F"),
+                key(qsTr("Find in files"), "Ctrl+Shift+F"), key(qsTr("Undo"), "Ctrl+Z"),
+                key(qsTr("Redo"), "Ctrl+Shift+Z"), clipboard]
+        return [clipboard, key(qsTr("Undo"), "Ctrl+Z"), key(qsTr("Redo"), "Ctrl+Shift+Z"),
+            {label: qsTr("Volume"), action: "default", adjustment: "volume"},
+            {label: qsTr("Brightness"), action: "default", adjustment: "brightness"},
+            key(qsTr("Play / pause"), "Play"), key(qsTr("Mute"), "Mute"), key(qsTr("Find"), "Ctrl+F")]
+    }
+
+    function confirmReplace(items) {
+        pendingRing = items
+        replaceDialog.open()
+    }
+
+    function moveAction(from, to) {
+        var items = activeEntries.slice()
+        if (from < 0 || from >= items.length || from === to) return
+        if (to >= items.length) {
+            items.push(items.splice(from, 1)[0])
+            to = items.length - 1
+        } else {
+            var old = items[to]
+            items[to] = items[from]
+            items[from] = old
+        }
+        if (editor.persistEntries(items, folderIndex)) editor.selectedIndex = to
+    }
+
+    function chooseAction(entry, index) {
+        editor.selectedIndex = Math.min(index, activeEntries.length)
+        if (entry.kind) {
+            if (entry.kind !== "folder" || folderIndex < 0) editSelected(entry.kind)
+        } else if (folderIndex >= 0) {
+            var children = activeEntries.slice()
+            children[editor.selectedIndex] = {label: entry.label, action: entry.action}
+            editor.persistEntries(children, folderIndex)
+        } else if (editor.isFolder(DeviceModel.radialItems[editor.selectedIndex])) {
+            var items = DeviceModel.radialItems.slice()
+            items[editor.selectedIndex] = {label: entry.label, action: entry.action}
+            root.confirmReplace(items)
+        } else {
+            editor.assignCatalogEntry(entry)
+        }
+    }
 
     function editorEntries() {
-        var result = DeviceModel.radialItems.slice()
+        var result = activeEntries.slice()
         while (result.length < 8)
             result.push({label: "", action: "default", editorEmpty: true})
         return result
@@ -37,50 +147,29 @@ Item {
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 12
-                    ToolButton {
-                        text: "←"
-                        font.pixelSize: 25
-                        Accessible.name: qsTr("Back")
-                        onClicked: root.backRequested()
+                    ToolbarButton {
+                        glyph: "arrow-left"
+                        hint: qsTr("Back")
+                        onClicked: root.folderIndex >= 0 ? root.leaveFolder() : root.backRequested()
                     }
-                    Item { Layout.fillWidth: true }
-                    ColumnLayout {
-                        spacing: 5
-                        ToolButton {
-                            Layout.alignment: Qt.AlignHCenter
-                            Accessible.name: qsTr("Current profile")
-                            contentItem: Grid {
-                                anchors.centerIn: parent
-                                columns: 2
-                                spacing: 4
-                                Repeater {
-                                    model: 4
-                                    Rectangle {
-                                        width: 8
-                                        height: 8
-                                        radius: 1
-                                        color: "transparent"
-                                        border.color: Theme.text
-                                        border.width: 2
-                                    }
-                                }
-                            }
-                            background: Item {}
-                        }
-                        Rectangle {
-                            Layout.alignment: Qt.AlignHCenter
-                            width: 40
-                            height: 2
-                            color: Theme.accent
-                        }
+                    AppProfileBar {
+                        Layout.fillWidth: true
+                        compact: true
                     }
-                    Item { Layout.fillWidth: true }
-                    ToolButton {
-                        text: "+"
-                        font.pixelSize: 28
-                        enabled: DeviceModel.radialItems.length < 8
-                        Accessible.name: qsTr("Add action")
-                        onClicked: editor.beginCreate("existing")
+                }
+
+                RowLayout {
+                    visible: root.folderIndex >= 0
+                    Layout.fillWidth: true
+                    Label {
+                        Layout.fillWidth: true
+                        text: root.folder ? root.folder.label : ""
+                        color: Theme.text
+                    }
+                    ToolbarButton {
+                        glyph: "edit"
+                        hint: qsTr("Edit folder")
+                        onClicked: editor.editEntry(root.folderIndex)
                     }
                 }
 
@@ -98,14 +187,21 @@ Item {
                         entries: root.editorEntries()
                         selectedIndex: editor.selectedIndex
                         onActionClicked: function(index) {
-                            editor.selectedIndex = Math.min(index, DeviceModel.radialItems.length)
+                            editor.selectedIndex = Math.min(index, root.activeEntries.length)
                         }
                         onActionDoubleClicked: function(index) {
-                            if (index < DeviceModel.radialItems.length)
-                                editor.editEntry(index)
-                            else
-                                editor.beginCreate("existing")
+                            editor.selectedIndex = Math.min(index, root.activeEntries.length)
+                            if (root.folderIndex < 0 && editor.isFolder(root.activeEntries[index])) {
+                                root.folderIndex = index
+                                editor.selectedIndex = 0
+                            } else root.editSelected()
                         }
+                        onContextRequested: function(index) {
+                            editor.selectedIndex = Math.min(index, root.activeEntries.length)
+                            slotMenu.popup()
+                        }
+                        onEntryMoved: function(from, to) { root.moveAction(from, to) }
+                        onCatalogDropped: function(entry, index) { root.chooseAction(entry, index) }
                     }
                 }
 
@@ -121,44 +217,51 @@ Item {
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 12
-                    ToolButton {
-                        text: "↶"
-                        enabled: false
-                        Accessible.name: qsTr("Undo")
+                    ToolbarButton {
+                        glyph: "undo-2"
+                        enabled: editor.undoItems !== null
+                        hint: qsTr("Undo")
+                        onClicked: { if (root.folderIndex >= 0) root.leaveFolder(); editor.restoreSnapshot(false) }
                     }
-                    ToolButton {
-                        text: "↷"
-                        enabled: false
-                        Accessible.name: qsTr("Redo")
+                    ToolbarButton {
+                        glyph: "redo-2"
+                        enabled: editor.redoItems !== null
+                        hint: qsTr("Redo")
+                        onClicked: { if (root.folderIndex >= 0) root.leaveFolder(); editor.restoreSnapshot(true) }
                     }
                     Item { Layout.fillWidth: true }
-                    ToolButton {
-                        text: "✎"
-                        enabled: editor.selectedIndex < DeviceModel.radialItems.length
-                        Accessible.name: qsTr("Edit selected action")
-                        onClicked: editor.editEntry(editor.selectedIndex)
+                    ToolbarButton {
+                        glyph: "edit"
+                        hint: qsTr("Edit selected action")
+                        onClicked: root.editSelected()
                     }
-                    ToolButton {
-                        text: "⌫"
-                        enabled: DeviceModel.radialItems.length > 2
-                            && editor.selectedIndex < DeviceModel.radialItems.length
-                        Accessible.name: qsTr("Remove selected action")
-                        onClicked: {
-                            var items = DeviceModel.radialItems.slice()
-                            items.splice(editor.selectedIndex, 1)
-                            if (editor.persist(items))
-                                editor.selectedIndex = Math.min(editor.selectedIndex,
-                                                                items.length - 1)
-                        }
+                    ToolbarButton {
+                        glyph: "trash"
+                        enabled: root.hasSelection && root.activeEntries.length > 2
+                        hint: qsTr("Remove selected action")
+                        onClicked: removeDialog.open()
                     }
-                    ToolButton {
-                        text: "?"
-                        Accessible.name: qsTr("Help")
+                    ToolbarButton {
+                        id: moreButton
+                        glyph: "more"
+                        hint: qsTr("More actions")
+                        onClicked: ringMenu.popup(moreButton, 0, -ringMenu.height)
+                        enabled: root.folderIndex < 0
+                    }
+                    ToolbarButton {
+                        visible: !root.wideLayout
+                        glyph: "grid"
+                        hint: qsTr("All actions")
+                        onClicked: catalogPopup.open()
+                    }
+                    ToolbarButton {
+                        glyph: "help"
+                        hint: qsTr("Help")
                         onClicked: helpPopup.open()
                     }
-                    ToolButton {
-                        text: "⚙"
-                        Accessible.name: qsTr("Ring settings")
+                    ToolbarButton {
+                        glyph: "settings"
+                        hint: qsTr("Ring settings")
                         onClicked: settingsPopup.open()
                     }
                 }
@@ -176,8 +279,10 @@ Item {
                 objectName: "actionCatalog"
                 anchors.fill: parent
                 actions: root.catalogActions
-                onChosen: function(entry) { editor.assignCatalogEntry(entry) }
-                onCustomRequested: function(kind) { editor.beginCreate(kind) }
+                allowFolders: root.folderIndex < 0
+                onChosen: function(entry) { root.chooseAction(entry, editor.selectedIndex) }
+                onCustomRequested: function(kind) { root.editSelected(kind) }
+                onDragFinished: function(entry, x, y) { previewRing.dropCatalog(entry, x, y) }
             }
         }
     }
@@ -186,11 +291,106 @@ Item {
     // the full-size ring and categorized catalog from the original design.
     RadialMenuEditor {
         id: editor
+        objectName: "editorModel"
         width: 1
         height: 1
         showPreview: false
         showList: false
-        Component.onCompleted: root.catalogActions = catalogEntries()
+    }
+
+    Connections {
+        target: DeviceModel
+        function onActiveProfileNameChanged() { root.resetNavigation() }
+        function onSelectedChanged() { root.resetNavigation() }
+    }
+
+    function resetNavigation() {
+        folderIndex = -1
+        replaceDialog.close()
+        removeDialog.close()
+        presetsDialog.close()
+        slotMenu.close()
+    }
+
+    onFolderChanged: {
+        if (folderIndex >= 0 && !editor.isFolder(folder)) leaveFolder()
+    }
+
+    Menu {
+        id: slotMenu
+        MenuItem {
+            text: root.hasSelection ? qsTr("Edit action") : qsTr("Add action")
+            onTriggered: root.editSelected()
+        }
+        MenuItem {
+            text: qsTr("Clear slot")
+            enabled: root.hasSelection && root.activeEntries.length > 2
+            onTriggered: removeDialog.open()
+        }
+    }
+
+    Menu {
+        id: ringMenu
+        MenuItem { text: qsTr("Copy ring"); onTriggered: root.copiedRing = DeviceModel.radialItems.slice() }
+        MenuItem {
+            text: qsTr("Paste ring")
+            enabled: root.copiedRing !== null
+            onTriggered: root.confirmReplace(root.copiedRing)
+        }
+        MenuItem { text: qsTr("Apply preset"); onTriggered: presetsDialog.open() }
+    }
+
+    Dialog {
+        id: presetsDialog
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        title: qsTr("Apply preset")
+        modal: true
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        ComboBox {
+            id: presets
+            model: [qsTr("Productivity"), qsTr("Browser"), qsTr("Files"), qsTr("Development")]
+        }
+        onAccepted: root.confirmReplace(root.preset(presets.currentIndex))
+    }
+
+    Dialog {
+        id: replaceDialog
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        title: qsTr("Replace the current profile’s ring?")
+        modal: true
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        onAccepted: {
+            if (editor.persist(root.pendingRing)) editor.selectedIndex = 0
+        }
+        onClosed: root.pendingRing = null
+    }
+
+    Dialog {
+        id: removeDialog
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        title: qsTr("Remove selected action?")
+        modal: true
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        onAccepted: root.removeSelected()
+    }
+
+    Popup {
+        id: catalogPopup
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        modal: true
+        width: Math.min(450, parent.width - 32)
+        height: parent.height - 48
+        padding: 0
+        contentItem: RadialActionCatalog {
+            actions: root.catalogActions
+            allowFolders: root.folderIndex < 0
+            onChosen: function(entry) { catalogPopup.close(); root.chooseAction(entry, editor.selectedIndex) }
+            onCustomRequested: function(kind) { catalogPopup.close(); root.editSelected(kind) }
+        }
     }
 
     Popup {
@@ -206,7 +406,7 @@ Item {
             Label { text: qsTr("Action Ring"); font.pixelSize: 20; font.bold: true }
             Label {
                 Layout.fillWidth: true
-                text: qsTr("Select a position in the ring, then choose an action from the catalog. Click an existing action to edit it.")
+                text: qsTr("Choose an action from the catalog or drag it onto the ring. Double-click an action to edit it. Drag actions within the ring to reorder them.")
                 wrapMode: Text.Wrap
                 color: Theme.textSecondary
             }
@@ -231,6 +431,11 @@ Item {
                 model: [qsTr("Small"), qsTr("Medium"), qsTr("Large")]
                 currentIndex: RadialMenu.sizeIndex
                 onActivated: function(index) { RadialMenu.setSizeIndex(index) }
+            }
+            Button {
+                Layout.fillWidth: true
+                text: qsTr("Button settings")
+                onClicked: { settingsPopup.close(); root.buttonsRequested() }
             }
             Button { Layout.alignment: Qt.AlignRight; text: qsTr("Close"); onClicked: settingsPopup.close() }
         }

@@ -8,6 +8,23 @@ Item {
     property int selectedIndex: -1
     signal actionClicked(int index)
     signal actionDoubleClicked(int index)
+    signal contextRequested(int index)
+    signal entryMoved(int from, int to)
+    signal catalogDropped(var entry, int index)
+
+    function slotAt(sceneX, sceneY) {
+        for (var i = 0; i < slots.count; ++i) {
+            var bubble = slots.itemAt(i)
+            if (bubble && bubble.contains(bubble.mapFromItem(null, sceneX, sceneY)))
+                return i
+        }
+        return -1
+    }
+
+    function dropCatalog(entry, sceneX, sceneY) {
+        var index = slotAt(sceneX, sceneY)
+        if (index >= 0) catalogDropped(entry, index)
+    }
 
     Item {
         id: stage
@@ -17,9 +34,11 @@ Item {
         scale: Math.min(root.width / width, root.height / height)
 
         Repeater {
+            id: slots
             model: root.entries
             delegate: Item {
                 id: bubble
+                objectName: "editorSlot" + index
                 required property int index
                 required property var modelData
                 readonly property bool selected: root.selectedIndex === bubble.index
@@ -130,8 +149,19 @@ Item {
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: root.actionClicked(bubble.index)
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    onClicked: function(mouse) {
+                        if (mouse.button === Qt.RightButton) root.contextRequested(bubble.index)
+                        else root.actionClicked(bubble.index)
+                    }
                     onDoubleClicked: root.actionDoubleClicked(bubble.index)
+                    onReleased: function(mouse) {
+                        if (mouse.button !== Qt.LeftButton || bubble.empty) return
+                        var scene = bubble.mapToItem(null, mouse.x, mouse.y)
+                        var target = root.slotAt(scene.x, scene.y)
+                        if (target >= 0 && target !== bubble.index)
+                            root.entryMoved(bubble.index, target)
+                    }
                 }
             }
         }

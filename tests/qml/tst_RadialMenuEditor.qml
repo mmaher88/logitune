@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import QtTest
 import Logitune
 
@@ -35,6 +36,46 @@ TestCase {
     Component {
         id: editorPageComponent
         RadialMenuEditorPage { width: 1000; height: 700 }
+    }
+
+    Component {
+        id: draggableRingComponent
+        Window {
+            width: 240
+            height: 240
+            visible: true
+            RadialMenuEditorRing {
+                objectName: "draggableRing"
+                anchors.fill: parent
+                entries: [
+                    {label: "Copy", action: "keystroke:Ctrl+C"},
+                    {label: "Paste", action: "keystroke:Ctrl+V"}
+                ]
+            }
+        }
+    }
+
+    Component {
+        id: catalogDragComponent
+        Window {
+            width: 660
+            height: 380
+            visible: true
+            RadialMenuEditorRing {
+                id: targetRing
+                objectName: "targetRing"
+                width: 320
+                height: parent.height
+                entries: [{label: "Copy", action: "keystroke:Ctrl+C"}]
+            }
+            RadialActionCatalog {
+                objectName: "draggableCatalog"
+                x: targetRing.width
+                width: 340
+                height: parent.height
+                onDragFinished: function(entry, x, y) { targetRing.dropCatalog(entry, x, y) }
+            }
+        }
     }
 
     function test_iconMapping() {
@@ -95,6 +136,83 @@ TestCase {
         verify(editor)
         compare(editor.error, "")
         verify(DeviceModel.radialItems.length >= 2)
+    }
+
+    function test_editorReorderingAndHistoryPreserveFolderAndAdjustment() {
+        var page = createTemporaryObject(editorPageComponent, this)
+        var editor = findChild(page, "editorModel")
+        var original = DeviceModel.radialItems.slice()
+        try {
+            verify(editor.persist([
+                {label: "Folder", action: "default", children: [
+                    {label: "Paste", action: "keystroke:Ctrl+V"},
+                    {label: "Volume", action: "default", adjustment: "volume"}
+                ]},
+                {label: "Copy", action: "keystroke:Ctrl+C"}
+            ]))
+            page.folderIndex = 0
+            page.moveAction(1, 0)
+            compare(DeviceModel.radialItems[0].children[0].adjustment, "volume")
+            page.leaveFolder()
+            page.moveAction(0, 1)
+            compare(DeviceModel.radialItems[1].children[0].adjustment, "volume")
+            editor.restoreSnapshot(false)
+            compare(DeviceModel.radialItems[0].label, "Folder")
+            editor.restoreSnapshot(true)
+            compare(DeviceModel.radialItems[1].label, "Folder")
+        } finally {
+            verify(DeviceModel.saveRadialMenu(original))
+        }
+    }
+
+    function test_editorDragRequestsSwap() {
+        var host = createTemporaryObject(draggableRingComponent, this)
+        var ring = findChild(host.contentItem, "draggableRing")
+        verify(waitForRendering(ring))
+        var first = findChild(ring, "editorSlot0")
+        var second = findChild(ring, "editorSlot1")
+        verify(first)
+        verify(second)
+        var result = []
+        ring.entryMoved.connect(function(source, destination) { result = [source, destination] })
+        var from = first.mapToItem(ring, first.width / 2, first.height / 2)
+        var to = second.mapToItem(ring, second.width / 2, second.height / 2)
+        var target = ring.mapToItem(null, to.x, to.y)
+        compare(ring.slotAt(target.x, target.y), 1)
+        mousePress(ring, from.x, from.y)
+        mouseMove(ring, to.x, to.y, 30, Qt.LeftButton)
+        mouseRelease(ring, to.x, to.y)
+        compare(result, [0, 1])
+    }
+
+    function test_forkPresetsUseValidCurrentFormat() {
+        var page = createTemporaryObject(editorPageComponent, this)
+        var original = DeviceModel.radialItems.slice()
+        try {
+            for (var index = 0; index < 4; ++index)
+                verify(DeviceModel.saveRadialMenu(page.preset(index)), "Preset " + index)
+        } finally {
+            verify(DeviceModel.saveRadialMenu(original))
+        }
+    }
+
+    function test_editorReceivesCatalogDrag() {
+        var host = createTemporaryObject(catalogDragComponent, this)
+        var ring = findChild(host.contentItem, "targetRing")
+        verify(waitForRendering(ring))
+        var slot = findChild(ring, "editorSlot0")
+        var catalog = findChild(host.contentItem, "draggableCatalog")
+        var row = findChild(catalog, "radialCatalogAction")
+        verify(row)
+        var result = -1
+        ring.catalogDropped.connect(function(entry, index) { result = index })
+        var from = row.mapToItem(host.contentItem, row.width / 2, row.height / 2)
+        var to = slot.mapToItem(host.contentItem, slot.width / 2, slot.height / 2)
+        mousePress(host.contentItem, from.x, from.y)
+        mouseMove(host.contentItem, from.x - 25, from.y, 30, Qt.LeftButton)
+        mouseMove(host.contentItem, to.x, to.y, 30, Qt.LeftButton)
+        mouseRelease(host.contentItem, to.x, to.y)
+        compare(result, 0)
     }
 
     function test_ringHitZonesAreLargerThanPaintedButtons() {

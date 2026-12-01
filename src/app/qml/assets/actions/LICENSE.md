@@ -1,12 +1,16 @@
 # Lucide icons
 
-The SVG glyphs in this directory are from [Lucide](https://lucide.dev/),
+The main action SVG glyphs in this directory are from [Lucide](https://lucide.dev/),
 snapshot `3fef7aca71a50acc54bd2f24f0cc4747c22aa6d2`. They are kept as one SVG
 per glyph and tinted at runtime by Qt Quick.
 
 Lucide is licensed under the ISC License. Some Lucide glyphs are derived from
 Feather Icons and are covered by the MIT License, as listed in the upstream
 [license file](https://github.com/lucide-icons/lucide/blob/3fef7aca71a50acc54bd2f24f0cc4747c22aa6d2/LICENSE).
+
+The editor toolbar SVGs (`grid`, `edit`, `trash`, `more`, `help`, `settings`
+and `plus`) come from the original Dexarim/Logitune Action Ring implementation
+at commit `e1422c2` and are distributed under the fork's GPL-3.0-only license.
 
 ## ISC License
 

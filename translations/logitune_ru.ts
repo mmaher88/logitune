@@ -4,6 +4,14 @@
 <context>
     <name>ActionModel</name>
     <message>
+        <source>Action ring</source>
+        <translation>Кольцо действий</translation>
+    </message>
+    <message>
+        <source>Open the circular action overlay</source>
+        <translation>Открыть кольцо действий</translation>
+    </message>
+    <message>
         <location filename="../src/app/models/ActionModel.cpp" line="13"/>
         <source>DPI cycle</source>
         <translation>Переключение DPI</translation>
@@ -514,6 +522,10 @@ context-aware behaviors to buttons.</source>
 <context>
     <name>AppProfileBar</name>
     <message>
+        <source>Add application</source>
+        <translation>Добавить приложение</translation>
+    </message>
+    <message>
         <location filename="../src/app/qml/components/AppProfileBar.qml" line="76"/>
         <source>Standard</source>
         <translation>Стандартный</translation>
@@ -817,6 +829,14 @@ context-aware behaviors to buttons.</source>
 <context>
     <name>HomeView</name>
     <message>
+        <source>Action Ring</source>
+        <translation>Кольцо действий</translation>
+    </message>
+    <message>
+        <source>Configure Action Ring</source>
+        <translation>Настроить кольцо действий</translation>
+    </message>
+    <message>
         <location filename="../src/app/qml/HomeView.qml" line="27"/>
         <source>Good Morning</source>
         <translation>Доброе утро</translation>
@@ -1019,6 +1039,10 @@ Please log out and back in for udev rules to take effect.</source>
 <context>
     <name>SideNav</name>
     <message>
+        <source>HAPTICS</source>
+        <translation>ТАКТИЛЬНЫЙ ОТКЛИК</translation>
+    </message>
+    <message>
         <location filename="../src/app/qml/components/SideNav.qml" line="23"/>
         <source>BUTTONS</source>
         <translation>КНОПКИ</translation>
@@ -1060,6 +1084,227 @@ Please log out and back in for udev rules to take effect.</source>
         <location filename="../src/app/TrayManager.cpp" line="117"/>
         <source>    Battery: %1%</source>
         <translation>    Батарея: %1%</translation>
+    </message>
+</context>
+<context>
+    <name>RadialMenuEditorPage</name>
+    <message>
+        <source>Back</source>
+        <translation>Назад</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>Отменить</translation>
+    </message>
+    <message>
+        <source>Redo</source>
+        <translation>Повторить</translation>
+    </message>
+    <message>
+        <source>Edit selected action</source>
+        <translation>Изменить выбранное действие</translation>
+    </message>
+    <message>
+        <source>Remove selected action</source>
+        <translation>Удалить выбранное действие</translation>
+    </message>
+    <message>
+        <source>More actions</source>
+        <translation>Другие действия</translation>
+    </message>
+    <message>
+        <source>All actions</source>
+        <translation>Все действия</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Помощь</translation>
+    </message>
+    <message>
+        <source>Ring settings</source>
+        <translation>Настройки кольца</translation>
+    </message>
+    <message>
+        <source>Edit folder</source>
+        <translation>Изменить папку</translation>
+    </message>
+    <message>
+        <source>Edit action</source>
+        <translation>Изменить действие</translation>
+    </message>
+    <message>
+        <source>Add action</source>
+        <translation>Добавить действие</translation>
+    </message>
+    <message>
+        <source>Clear slot</source>
+        <translation>Очистить слот</translation>
+    </message>
+    <message>
+        <source>Copy ring</source>
+        <translation>Копировать кольцо</translation>
+    </message>
+    <message>
+        <source>Paste ring</source>
+        <translation>Вставить кольцо</translation>
+    </message>
+    <message>
+        <source>Apply preset</source>
+        <translation>Применить шаблон</translation>
+    </message>
+    <message>
+        <source>Replace the current profile’s ring?</source>
+        <translation>Заменить кольцо текущего профиля?</translation>
+    </message>
+    <message>
+        <source>Remove selected action?</source>
+        <translation>Удалить выбранное действие?</translation>
+    </message>
+    <message>
+        <source>Action Ring</source>
+        <translation>Кольцо действий</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Закрыть</translation>
+    </message>
+    <message>
+        <source>Ring size</source>
+        <translation>Размер кольца</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <translation>Маленькое</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation>Среднее</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <translation>Большое</translation>
+    </message>
+    <message>
+        <source>Button settings</source>
+        <translation>Настройки кнопок</translation>
+    </message>
+    <message>
+        <source>Productivity</source>
+        <translation>Продуктивность</translation>
+    </message>
+    <message>
+        <source>Browser</source>
+        <translation>Браузер</translation>
+    </message>
+    <message>
+        <source>Files</source>
+        <translation>Файлы</translation>
+    </message>
+    <message>
+        <source>Development</source>
+        <translation>Разработка</translation>
+    </message>
+    <message>
+        <source>Choose an action from the catalog or drag it onto the ring. Double-click an action to edit it. Drag actions within the ring to reorder them.</source>
+        <translation>Выбери действие в каталоге или перетащи его на кольцо. Двойной щелчок открывает редактирование. Перетаскивай действия по кольцу, чтобы изменить их порядок.</translation>
+    </message>
+</context>
+<context>
+    <name>RadialActionCatalog</name>
+    <message>
+        <source>Launch</source>
+        <translation>Запуск</translation>
+    </message>
+    <message>
+        <source>Keyboard and editing</source>
+        <translation>Клавиатура и редактирование</translation>
+    </message>
+    <message>
+        <source>Media and volume</source>
+        <translation>Медиа и громкость</translation>
+    </message>
+    <message>
+        <source>Navigation</source>
+        <translation>Навигация</translation>
+    </message>
+    <message>
+        <source>System</source>
+        <translation>Система</translation>
+    </message>
+    <message>
+        <source>Windows and desktops</source>
+        <translation>Окна и рабочие столы</translation>
+    </message>
+    <message>
+        <source>Device</source>
+        <translation>Устройство</translation>
+    </message>
+    <message>
+        <source>Folders</source>
+        <translation>Папки</translation>
+    </message>
+    <message>
+        <source>Launch application</source>
+        <translation>Запустить приложение</translation>
+    </message>
+    <message>
+        <source>Launch command</source>
+        <translation>Запуск команды</translation>
+    </message>
+    <message>
+        <source>Keyboard shortcut</source>
+        <translation>Сочетание клавиш</translation>
+    </message>
+    <message>
+        <source>Volume adjustment</source>
+        <translation>Регулировка громкости</translation>
+    </message>
+    <message>
+        <source>Brightness adjustment</source>
+        <translation>Регулировка яркости</translation>
+    </message>
+    <message>
+        <source>New folder</source>
+        <translation>Новая папка</translation>
+    </message>
+    <message>
+        <source>All actions</source>
+        <translation>Все действия</translation>
+    </message>
+    <message>
+        <source>Search actions</source>
+        <translation>Поиск действий</translation>
+    </message>
+</context>
+<context>
+    <name>RadialMenuEditor</name>
+    <message>
+        <source>Enter a name and choose a valid action.</source>
+        <translation>Введите название и выберите допустимое действие.</translation>
+    </message>
+    <message>
+        <source>Folder action</source>
+        <translation>Действие папки</translation>
+    </message>
+    <message>
+        <source>Folder actions (2–8)</source>
+        <translation>Действия папки (2–8)</translation>
+    </message>
+    <message>
+        <source>Add folder action</source>
+        <translation>Добавить действие в папку</translation>
+    </message>
+    <message>
+        <source>Remove folder action</source>
+        <translation>Удалить действие из папки</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Сохранить</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
     </message>
 </context>
 </TS>

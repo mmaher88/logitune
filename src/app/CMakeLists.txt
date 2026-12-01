@@ -126,6 +126,13 @@ qt_add_qml_module(logitune-app-lib
         qml/assets/actions/circle-off.svg
         qml/assets/actions/folder.svg
         qml/assets/actions/sparkles.svg
+        qml/assets/actions/grid.svg
+        qml/assets/actions/edit.svg
+        qml/assets/actions/trash.svg
+        qml/assets/actions/more.svg
+        qml/assets/actions/help.svg
+        qml/assets/actions/settings.svg
+        qml/assets/actions/plus.svg
 )
 
 # ── Executable: main entry point ─────────────────────────────────────────

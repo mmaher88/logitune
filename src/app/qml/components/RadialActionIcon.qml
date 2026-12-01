@@ -7,8 +7,10 @@ Item {
     property string adjustment: ""
     property bool folder: false
     property color color: "white"
+    property string glyphOverride: ""
 
     readonly property string glyph: {
+        if (glyphOverride.length) return glyphOverride
         if (folder) return "folder"
         if (adjustment === "volume") return "volume-2"
         if (adjustment === "brightness") return "sun"

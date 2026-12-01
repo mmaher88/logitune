@@ -7,6 +7,7 @@ Item {
     id: profileBar
     implicitHeight: 48
 
+    property bool compact: false
     property var _allApps: []
 
     // Whether chips overflow the visible area
@@ -47,26 +48,56 @@ Item {
                     model: ProfileModel
 
                     delegate: Rectangle {
-                        width: chipLabel.implicitWidth + (model.icon ? 46 : 24)
-                        height: 32
+                        width: profileBar.compact ? 44 : chipLabel.implicitWidth + (model.icon ? 46 : 24)
+                        height: profileBar.compact ? 44 : 32
                         radius: 6
-                        color: model.isActive ? Theme.accent
+                        color: profileBar.compact ? (chipHover.hovered ? Theme.hoverBg : "transparent")
+                             : model.isActive ? Theme.accent
                              : chipHover.hovered ? Theme.hoverBg : Theme.surface
                         border.color: model.isActive ? "transparent" : Theme.border
-                        border.width: 1
+                        border.width: profileBar.compact ? 0 : 1
 
                         Behavior on color { ColorAnimation { duration: 150 } }
 
                         HoverHandler { id: chipHover }
+                        ToolTip.visible: profileBar.compact && chipHover.hovered
+                        ToolTip.text: chipLabel.text
+                        Accessible.role: Accessible.Button
+                        Accessible.name: chipLabel.text
+                        Accessible.onPressAction: ProfileModel.selectTab(model.index)
+
+                        RadialActionIcon {
+                            anchors.centerIn: parent
+                            visible: profileBar.compact && compactIcon.status !== Image.Ready
+                            width: 26; height: 26
+                            glyphOverride: "grid"
+                            color: Theme.text
+                        }
+                        Image {
+                            id: compactIcon
+                            anchors.centerIn: parent
+                            visible: profileBar.compact && status === Image.Ready
+                            width: 26; height: 26
+                            source: profileBar.compact && model.wmClass !== "default" && model.icon
+                                ? "image://icon/" + model.icon : ""
+                        }
+                        Rectangle {
+                            visible: profileBar.compact && model.isActive
+                            anchors.bottom: parent.bottom
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            width: 32; height: 2; radius: 1
+                            color: Theme.accent
+                        }
 
                         Row {
+                            visible: !profileBar.compact
                             anchors.centerIn: parent
                             spacing: 6
 
                             Image {
                                 width: 16; height: 16
                                 anchors.verticalCenter: parent.verticalCenter
-                                source: model.icon ? "image://icon/" + model.icon : ""
+                                source: !profileBar.compact && model.icon ? "image://icon/" + model.icon : ""
                                 sourceSize: Qt.size(16, 16)
                                 visible: status === Image.Ready
                             }
@@ -168,24 +199,34 @@ Item {
         Rectangle {
             id: addBtn
             Layout.alignment: Qt.AlignVCenter
-            width: addLabel.implicitWidth + 24
-            height: 32
+            width: profileBar.compact ? 44 : addLabel.implicitWidth + 24
+            height: profileBar.compact ? 44 : 32
             radius: 6
             color: addHover.hovered ? Theme.hoverBg : "transparent"
             border.color: Theme.border
-            border.width: 1
+            border.width: profileBar.compact ? 0 : 1
 
             Behavior on color { ColorAnimation { duration: 150 } }
 
             Text {
                 id: addLabel
+                visible: !profileBar.compact
                 anchors.centerIn: parent
                 text: qsTr("+ Add application")
                 font.pixelSize: 12
                 color: Theme.textSecondary
             }
 
+            RadialActionIcon {
+                anchors.centerIn: parent
+                visible: profileBar.compact
+                width: 24; height: 24
+                glyphOverride: "plus"
+                color: Theme.text
+            }
             HoverHandler { id: addHover }
+            ToolTip.visible: profileBar.compact && addHover.hovered
+            ToolTip.text: qsTr("Add application")
 
             MouseArea {
                 anchors.fill: parent

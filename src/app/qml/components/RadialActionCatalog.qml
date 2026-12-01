@@ -9,8 +9,10 @@ Rectangle {
     property var actions: []
     property string expandedCategory: "launch"
     property string query: ""
+    property bool allowFolders: true
     signal chosen(var entry)
     signal customRequested(string kind)
+    signal dragFinished(var entry, real sceneX, real sceneY)
 
     color: Theme.dark ? "#080909" : Theme.background
 
@@ -47,7 +49,7 @@ Rectangle {
                                action: "", description: qsTr("Scroll or drag to adjust")})
         buckets.system.unshift({label: qsTr("Brightness adjustment"), kind: "brightness",
                                 action: "", description: qsTr("Scroll or drag to adjust")})
-        buckets.folders.push({label: qsTr("New folder"), kind: "folder",
+        if (allowFolders) buckets.folders.push({label: qsTr("New folder"), kind: "folder",
                               action: "", description: qsTr("Group related actions")})
 
         for (var i = 0; i < actions.length; ++i) {
@@ -143,7 +145,7 @@ Rectangle {
                 readonly property var entry: row.modelData.header
                     ? ({}) : (row.modelData.entry || ({}))
                 width: list.width
-                height: row.modelData.header ? 58 : 58
+                height: 58
 
                 Button {
                     id: categoryButton
@@ -179,6 +181,7 @@ Rectangle {
 
                 Button {
                     id: actionButton
+                    objectName: row.modelData.header ? "" : "radialCatalogAction"
                     anchors.fill: parent
                     anchors.leftMargin: 10
                     anchors.rightMargin: 10
@@ -223,6 +226,16 @@ Rectangle {
                         var entry = row.entry
                         if (entry.kind) root.customRequested(entry.kind)
                         else root.chosen(entry)
+                    }
+                    DragHandler {
+                        id: catalogDrag
+                        target: null
+                        acceptedDevices: PointerDevice.Mouse
+                        onGrabChanged: function(transition, point) {
+                            if (transition === PointerDevice.UngrabExclusive)
+                                root.dragFinished(row.entry, point.scenePosition.x,
+                                                  point.scenePosition.y)
+                        }
                     }
                 }
             }
