@@ -12,7 +12,6 @@
 #include <QDBusPendingReply>
 #include <QDBusReply>
 #include <QDir>
-#include <QFile>
 #include <QGuiApplication>
 #include <QJsonObject>
 #include <QProcessEnvironment>
@@ -53,6 +52,11 @@ KDeDesktop::KDeDesktop(QObject *parent)
 
 KDeDesktop::~KDeDesktop()
 {
+    if (!m_focusWatcherName.isEmpty()) {
+        unloadScript(m_focusWatcherName);
+        QDBusConnection::sessionBus().unregisterObject(
+            m_actionRingObjectPath + QStringLiteral("/FocusWatcher"));
+    }
     if (m_actionRingRequest >= 0)
         cancelActionRingPlacement(m_actionRingRequest);
     if (m_actionRingObjectRegistered)
@@ -204,8 +208,8 @@ void KDeDesktop::start()
     m_available = true;
 
     // KWin 5.x emits activeClientChanged, KDE 6 removed it.
-    // Try the signal first, fall back to polling.
-    bool connected = QDBusConnection::sessionBus().connect(
+    // Keep the legacy signal and use a script for Plasma 6.
+    QDBusConnection::sessionBus().connect(
         QStringLiteral("org.kde.KWin"),
         QStringLiteral("/KWin"),
         QStringLiteral("org.kde.KWin"),
@@ -213,13 +217,7 @@ void KDeDesktop::start()
         this,
         SLOT(onActiveWindowChanged()));
 
-    // KDE 6: activeClientChanged connects but never fires. Always use poll fallback.
-    if (true) {
-        m_pollTimer = new QTimer(this);
-        m_pollTimer->setInterval(500);
-        connect(m_pollTimer, &QTimer::timeout, this, &KDeDesktop::pollActiveWindow);
-        m_pollTimer->start();
-    }
+    QTimer::singleShot(500, this, &KDeDesktop::startFocusWatcher);
 }
 
 bool KDeDesktop::available() const
@@ -278,65 +276,58 @@ void KDeDesktop::onActiveWindowChanged()
     emit activeWindowChanged(wmClass, title);
 }
 
-void KDeDesktop::pollActiveWindow()
+void KDeDesktop::startFocusWatcher()
 {
-    // KDE 6: no D-Bus method for active window. Use a persistent KWin script
-    // that writes active window info to a temp file on workspace.activeWindow change.
-    static bool scriptInstalled = false;
-    static const QString dataFile = QDir::tempPath() + QStringLiteral("/logitune_active_window");
+    if (!m_focusWatcherName.isEmpty()) return;
 
-    if (!scriptInstalled) {
-        // Register our D-Bus service so KWin script can call us back
-        QDBusConnection::sessionBus().registerService(QStringLiteral("com.logitune.app"));
-        QDBusConnection::sessionBus().registerObject(
-            QStringLiteral("/FocusWatcher"), this,
-            QDBusConnection::ExportAllSlots);
-
-        // Create a KWin script that watches for window focus changes
-        // and calls back to our D-Bus service
-        QString scriptPath = QDir::tempPath() + QStringLiteral("/logitune_focus_watcher.js");
-        QFile f(scriptPath);
-        if (f.open(QIODevice::WriteOnly)) {
-            f.write(
-                "function update() {\n"
-                "    var c = workspace.activeWindow;\n"
-                "    if (c) {\n"
-                "        callDBus('com.logitune.app', '/FocusWatcher',\n"
-                "                 'local.logitune.logitune.KDeDesktop', 'focusChanged',\n"
-                "                 c.resourceClass, c.caption,\n"
-                "                 c.desktopFileName || '');\n"
-                "    }\n"
-                "}\n"
-                "workspace.windowActivated.connect(update);\n"
-                "update();\n"
-            );
-            f.close();
-        }
-
-        QDBusMessage loadMsg = QDBusMessage::createMethodCall(
-            QStringLiteral("org.kde.KWin"),
-            QStringLiteral("/Scripting"),
-            QStringLiteral("org.kde.kwin.Scripting"),
-            QStringLiteral("loadScript"));
-        loadMsg << scriptPath << QStringLiteral("logitune_focus_watcher");
-        QDBusConnection::sessionBus().call(loadMsg);
-
-        QDBusMessage startMsg = QDBusMessage::createMethodCall(
-            QStringLiteral("org.kde.KWin"),
-            QStringLiteral("/Scripting"),
-            QStringLiteral("org.kde.kwin.Scripting"),
-            QStringLiteral("start"));
-        QDBusConnection::sessionBus().call(startMsg);
-
-        scriptInstalled = true;
-
-        // Stop the timer — we'll get callbacks instead
-        if (m_pollTimer) {
-            m_pollTimer->stop();
-            m_pollTimer->deleteLater();
-            m_pollTimer = nullptr;
-        }
+    QDBusConnection bus = QDBusConnection::sessionBus();
+    const QString path = m_actionRingObjectPath + QStringLiteral("/FocusWatcher");
+    const QString name = QStringLiteral("logitune_focus_watcher_%1_%2")
+        .arg(QCoreApplication::applicationPid())
+        .arg(m_actionRingObjectPath.section('/', -1));
+    const QByteArray source = QStringLiteral(
+        "function update() {\n"
+        "    var c = workspace.activeWindow;\n"
+        "    if (c) {\n"
+        "        callDBus('%1', '%2', 'com.logitune.KDeDesktop', 'focusChanged',\n"
+        "                 String(c.resourceClass), String(c.caption),\n"
+        "                 String(c.desktopFileName || ''));\n"
+        "    }\n"
+        "}\n"
+        "workspace.windowActivated.connect(update);\n"
+        "update();\n").arg(bus.baseService(), path).toUtf8();
+    QTemporaryFile script(QDir::tempPath() + QStringLiteral("/logitune-focus-XXXXXX.js"));
+    if (!script.open() || script.write(source) != source.size() || !script.flush()) {
+        qCWarning(lcFocus) << "Cannot write KWin focus watcher" << script.errorString();
+        return;
     }
+    if (!bus.registerObject(path, this, QDBusConnection::ExportAllSlots)) {
+        qCWarning(lcFocus) << "Cannot export KWin focus watcher" << bus.lastError();
+        return;
+    }
+
+    QDBusMessage load = scriptingCall(QStringLiteral("loadScript"));
+    load << script.fileName() << name;
+    const QDBusReply<int> loaded = bus.call(load, QDBus::Block, 1000);
+    if (!loaded.isValid() || loaded.value() < 0) {
+        qCWarning(lcFocus) << "Cannot load KWin focus watcher" << loaded.error();
+        bus.unregisterObject(path);
+        unloadScript(name);
+        return;
+    }
+
+    const QDBusMessage run = QDBusMessage::createMethodCall(
+        QStringLiteral("org.kde.KWin"),
+        QStringLiteral("/Scripting/Script%1").arg(loaded.value()),
+        QStringLiteral("org.kde.kwin.Script"), QStringLiteral("run"));
+    const QDBusReply<void> started = bus.call(run, QDBus::Block, 1000);
+    if (!started.isValid()) {
+        qCWarning(lcFocus) << "Cannot start KWin focus watcher" << started.error();
+        bus.unregisterObject(path);
+        unloadScript(name);
+        return;
+    }
+    m_focusWatcherName = name;
 }
 
 void KDeDesktop::focusChanged(const QString &resourceClass, const QString &title,

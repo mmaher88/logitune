@@ -53,12 +53,12 @@ public slots:
 
 private slots:
     void onActiveWindowChanged();
-    void pollActiveWindow();
+    void startFocusWatcher();
     void actionRingRequestFailed();
 
 private:
     QDBusInterface *m_kwin = nullptr;
-    QTimer *m_pollTimer = nullptr;
+    QString m_focusWatcherName;
     QString m_lastWmClass;
     bool m_available = false;
     const ActionPresetRegistry *m_registry = nullptr;
