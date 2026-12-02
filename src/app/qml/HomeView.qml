@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Layouts
 import Logitune
 
 Item {
@@ -8,39 +7,42 @@ Item {
     signal deviceClicked()
     signal settingsClicked()
 
-    RowLayout {
+    Item {
         id: topBar
         anchors {
             top: parent.top
             left: parent.left
             right: parent.right
         }
-        height: Math.min(root.height * 0.185, 144)
-        spacing: 12
+        height: 72
 
-        Item { width: 24 }
+        Row {
+            anchors.centerIn: parent
+            spacing: 14
 
-        Text {
-            id: greeting
-            text: {
-                var hour = new Date().getHours();
-                if (hour >= 5 && hour < 12) return "Good Morning";
-                if (hour >= 12 && hour < 17) return "Good Afternoon";
-                return "Good Evening";
+            Image {
+                anchors.verticalCenter: parent.verticalCenter
+                width: 48; height: 48
+                sourceSize: Qt.size(96, 96)
+                source: "qrc:/Logitune/qml/assets/logitune-icon.svg"
+                smooth: true
+                fillMode: Image.PreserveAspectFit
             }
-            font.pixelSize: Math.max(24, Math.min(36, root.width * 0.01 + root.height * 0.028))
-            font.bold: true
-            font.family: "Inter, sans-serif"
-            color: Theme.text
-        }
 
-        Item { Layout.fillWidth: true }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: "Logitune"
+                font { pixelSize: 28; bold: true; letterSpacing: 0.6; family: "Inter, sans-serif" }
+                color: Theme.text
+            }
+        }
 
         Text {
             id: settingsGear
+            anchors { right: parent.right; rightMargin: 24; verticalCenter: parent.verticalCenter }
             text: "\u2699"
             font.pixelSize: 20
-            color: settingsHover.hovered ? Theme.accent : "#999999"
+            color: settingsHover.hovered ? Theme.accent : Theme.textSecondary
 
             HoverHandler { id: settingsHover }
             Behavior on color { ColorAnimation { duration: 150 } }
@@ -51,8 +53,6 @@ Item {
                 onClicked: root.settingsClicked()
             }
         }
-
-        Item { width: 24 }
     }
 
     Item {
@@ -91,6 +91,9 @@ Item {
             }
 
             delegate: DeviceCard {
+                // Grow with the window, but never past the space the carousel has.
+                height: Math.min(420, carousel.height - 24)
+                width: Math.round(height * 2 / 3)
                 scale: PathView.isCurrentItem ? 1.0 : 0.65
                 opacity: PathView.isCurrentItem ? 1.0 : 0.5
                 z: PathView.isCurrentItem ? 2 : 1
