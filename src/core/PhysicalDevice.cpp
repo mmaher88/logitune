@@ -102,6 +102,7 @@ void PhysicalDevice::connectSessionSignals(DeviceSession *session)
         emit smartShiftChanged(enabled, threshold);
         emit stateChanged();
     });
+    connect(session, &DeviceSession::hapticChanged, this, &PhysicalDevice::hapticChanged);
     connect(session, &DeviceSession::scrollConfigChanged, this,
             [this]() {
         emit scrollConfigChanged();

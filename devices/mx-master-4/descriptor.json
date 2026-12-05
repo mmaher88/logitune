@@ -16,7 +16,7 @@
     "reprogControls": true,
     "gestureV2": false,
     "mouseGesture": false,
-    "hapticFeedback": false,
+    "hapticFeedback": true,
     "forceSensingButton": false,
     "crown": false,
     "reportRate": false,

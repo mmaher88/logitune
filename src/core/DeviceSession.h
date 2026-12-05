@@ -6,6 +6,7 @@
 #include "hidpp/CommandProcessor.h"
 #include "hidpp/capabilities/BatteryCapability.h"
 #include "hidpp/capabilities/SmartShiftCapability.h"
+#include "hidpp/features/HapticFeedback.h"
 #include "hidpp/capabilities/ReprogControlsCapability.h"
 #include "interfaces/IDevice.h"
 #include <QObject>
@@ -60,6 +61,8 @@ public:
     int dpiStep() const;
     bool smartShiftEnabled() const;
     int smartShiftThreshold() const;
+    bool hapticSupported() const { return m_hapticSupported; }
+    int hapticLevel() const;
     bool scrollHiRes() const;
     bool scrollInvert() const;
     bool scrollRatchet() const;
@@ -104,6 +107,7 @@ public:
     // Setters (write to device via command processor)
     void setDPI(int value);
     void setSmartShift(bool enabled, int threshold);
+    void setHapticLevel(int level);
     void setScrollConfig(bool hiRes, bool invert);
     void divertButton(uint16_t controlId, bool divert, bool rawXY = false);
     void setThumbWheelMode(const QString &mode, bool invert = false);
@@ -142,6 +146,7 @@ signals:
     void disconnected();
     void batteryChanged(int level, bool charging);
     void smartShiftChanged(bool enabled, int threshold);
+    void hapticChanged();
     void currentDPIChanged();
     void scrollConfigChanged();
     void thumbWheelModeChanged();
@@ -194,6 +199,8 @@ private:
     int m_dpiStep = 50;
     bool m_smartShiftEnabled = false;
     int m_smartShiftThreshold = 0;
+    bool m_hapticSupported = false;
+    hidpp::features::HapticConfig m_haptic{};
     bool m_scrollHiRes = false;
     bool m_scrollInvert = false;
     bool m_scrollRatchet = true;

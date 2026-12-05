@@ -23,6 +23,8 @@ public:
     // Enumerate features from device via Root feature (0x0000)
     // Sends getFeatureID request for each known feature
     bool enumerate(Transport *transport, uint8_t deviceIndex);
+    /// Features enumerate() asks the device for
+    static std::span<const FeatureId> knownFeatures();
 
     // Manual set for testing (bypasses transport)
     void setFeatureTable(std::vector<std::pair<FeatureId, uint8_t>> table);

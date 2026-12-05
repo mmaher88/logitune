@@ -2,6 +2,7 @@
 #include "hidpp/features/Battery.h"
 #include "hidpp/features/AdjustableDPI.h"
 #include "hidpp/features/DeviceName.h"
+#include "hidpp/features/HapticFeedback.h"
 #include "hidpp/features/DeviceInfo.h"
 
 #include <QByteArray>
@@ -327,4 +328,50 @@ TEST(DeviceInfo, ShortReplyHasNoExtendedModelId) {
     const auto info = DeviceInfo::parseDeviceInfo(*Report::parse(raw));
     EXPECT_EQ(info.entityCount, 3);
     EXPECT_FALSE(info.extendedModelId.has_value());
+}
+
+// ---------------------------------------------------------------------------
+// HapticFeedback (0x19B0), bytes read from an MX Master 4 over Bluetooth
+// ---------------------------------------------------------------------------
+
+TEST(HapticFeedback, ParseConfigEnabledMedium) {
+    Report r;
+    r.params[0] = 0x01;
+    r.params[1] = 0x3c;
+    auto cfg = HapticFeedback::parseConfig(r);
+    EXPECT_TRUE(cfg.enabled());
+    EXPECT_EQ(cfg.strength, 60);
+    EXPECT_EQ(HapticFeedback::levelFor(cfg), 3);
+}
+
+TEST(HapticFeedback, OffIsLevelZero) {
+    Report r;
+    r.params[0] = 0x00;
+    r.params[1] = 0x64;
+    EXPECT_EQ(HapticFeedback::levelFor(HapticFeedback::parseConfig(r)), 0);
+}
+
+TEST(HapticFeedback, LevelsMapToOptionsPlusStrengths) {
+    EXPECT_EQ(HapticFeedback::levelFor({0x01, 25}), 1);
+    EXPECT_EQ(HapticFeedback::levelFor({0x01, 45}), 2);
+    EXPECT_EQ(HapticFeedback::levelFor({0x01, 100}), 4);
+    EXPECT_EQ(HapticFeedback::levelFor({0x01, 90}), 4);  // nearest
+}
+
+TEST(HapticFeedback, SetLevelKeepsOtherFlagBits) {
+    auto p = HapticFeedback::buildSetConfig({0xF2, 60}, 4);
+    ASSERT_EQ(p.size(), 2u);
+    EXPECT_EQ(p[0], 0xF3);
+    EXPECT_EQ(p[1], 100);
+}
+
+TEST(HapticFeedback, OffClearsOnlyTheEnableBitAndKeepsStrength) {
+    auto p = HapticFeedback::buildSetConfig({0x03, 45}, 0);
+    EXPECT_EQ(p[0], 0x02);
+    EXPECT_EQ(p[1], 45);
+}
+
+TEST(HapticFeedback, LevelOutOfRangeIsClamped) {
+    EXPECT_EQ(HapticFeedback::buildSetConfig({0x01, 60}, 9)[1], 100);
+    EXPECT_EQ(HapticFeedback::buildSetConfig({0x01, 60}, -2)[0], 0x00);
 }

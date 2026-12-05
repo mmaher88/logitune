@@ -56,6 +56,9 @@ class DeviceModel : public QAbstractListModel {
     Q_PROPERTY(bool smoothScrollSupported READ smoothScrollSupported NOTIFY selectedChanged)
     Q_PROPERTY(bool thumbWheelSupported READ thumbWheelSupported NOTIFY selectedChanged)
     Q_PROPERTY(bool smartShiftSupported READ smartShiftSupported NOTIFY selectedChanged)
+    // Thumb pad haptics, not per profile: 0 = off, 1-4 = Subtle, Low, Medium, High
+    Q_PROPERTY(bool hapticSupported READ hapticSupported NOTIFY hapticChanged)
+    Q_PROPERTY(int hapticLevel READ hapticLevel NOTIFY hapticChanged)
     Q_PROPERTY(bool adjustableDpiSupported READ adjustableDpiSupported NOTIFY selectedChanged)
     Q_PROPERTY(bool reprogControlsSupported READ reprogControlsSupported NOTIFY selectedChanged)
     Q_PROPERTY(QString deviceSerial READ deviceSerial NOTIFY selectedChanged)
@@ -132,6 +135,8 @@ public:
     bool smoothScrollSupported() const;
     bool thumbWheelSupported() const;
     bool smartShiftSupported() const;
+    bool hapticSupported() const;
+    int hapticLevel() const;
     bool adjustableDpiSupported() const;
     bool reprogControlsSupported() const;
     QString deviceSerial() const;
@@ -142,6 +147,7 @@ public:
 
     Q_INVOKABLE void setDPI(int value);
     Q_INVOKABLE void setSmartShift(bool enabled, int threshold);
+    Q_INVOKABLE void setHapticLevel(int level);
     Q_INVOKABLE void setScrollConfig(bool hiRes, bool invert);
     Q_INVOKABLE void setThumbWheelMode(const QString &mode);
     Q_INVOKABLE void resetAllProfiles();
@@ -189,6 +195,7 @@ signals:
     void connectionTypeChanged();
     void currentDPIChanged();
     void smartShiftEnabledChanged();
+    void hapticChanged();
     void smartShiftThresholdChanged();
     void scrollConfigChanged();
     void thumbWheelModeChanged();
