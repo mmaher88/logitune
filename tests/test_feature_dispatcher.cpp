@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 #include "hidpp/FeatureDispatcher.h"
+#include <algorithm>
 
 using namespace logitune::hidpp;
 
@@ -88,4 +89,9 @@ TEST(FeatureDispatcher, CallEmptyTableReturnsNullopt) {
     FeatureDispatcher fd;
     auto result = fd.call(nullptr, 0x01, FeatureId::AdjustableDPI, 0x02);
     EXPECT_FALSE(result.has_value());
+}
+
+TEST(FeatureDispatcher, EnumerationAsksForHapticFeedback) {
+    const auto known = FeatureDispatcher::knownFeatures();
+    EXPECT_NE(std::find(known.begin(), known.end(), FeatureId::HapticFeedback), known.end());
 }

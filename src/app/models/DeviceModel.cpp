@@ -3,6 +3,8 @@
 #include "devices/JsonDevice.h"
 #include "desktop/GnomeDesktop.h"
 #include "DistroDetector.h"
+#include "DeviceSession.h"
+#include "PhysicalDevice.h"
 #include "logging/LogManager.h"
 #include <QFile>
 #include <QJsonArray>
@@ -18,6 +20,7 @@ namespace logitune {
 DeviceModel::DeviceModel(QObject *parent)
     : QAbstractListModel(parent)
 {
+    connect(this, &DeviceModel::selectedChanged, this, &DeviceModel::hapticChanged);
 }
 
 // ---------------------------------------------------------------------------
@@ -173,6 +176,10 @@ void DeviceModel::addPhysicalDevice(PhysicalDevice *device)
     // cache so the next getter call falls through to the live session.
     // Only the selected device's events should clear the cache; events
     // from alternates are ignored.
+    connect(device, &PhysicalDevice::hapticChanged, this, [this, device]() {
+        if (device == selectedDevice())
+            emit hapticChanged();
+    });
     connect(device, &PhysicalDevice::smartShiftChanged, this,
             [this, device](bool, int) {
         if (device != selectedDevice())
@@ -655,6 +662,25 @@ bool DeviceModel::thumbWheelSupported() const
     if (s && s->descriptor())
         return s->descriptor()->features().thumbWheel;
     return true;
+}
+
+bool DeviceModel::hapticSupported() const
+{
+    auto *s = selectedDevice();
+    return s && s->primary() && s->primary()->hapticSupported();
+}
+
+int DeviceModel::hapticLevel() const
+{
+    auto *s = selectedDevice();
+    return s && s->primary() ? s->primary()->hapticLevel() : 0;
+}
+
+void DeviceModel::setHapticLevel(int level)
+{
+    auto *s = selectedDevice();
+    if (s && s->primary())
+        s->primary()->setHapticLevel(level);
 }
 
 bool DeviceModel::smartShiftSupported() const

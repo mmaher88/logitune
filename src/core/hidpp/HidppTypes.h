@@ -37,6 +37,7 @@ enum class FeatureId : uint16_t {
     HiResWheel      = 0x2121,
     ThumbWheel      = 0x2150,
     AdjustableDPI   = 0x2201,
+    HapticFeedback  = 0x19b0,
     GestureV2       = 0x6501,
 };
 

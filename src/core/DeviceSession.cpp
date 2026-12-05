@@ -394,6 +394,21 @@ void DeviceSession::enumerateAndSetup()
         }
     }
 
+    // Read haptic feedback
+    m_hapticSupported = false;
+    if (m_features->hasFeature(hidpp::FeatureId::HapticFeedback)) {
+        auto resp = m_features->call(m_transport.get(), m_deviceIndex,
+                                     hidpp::FeatureId::HapticFeedback,
+                                     hidpp::features::HapticFeedback::kFnGetConfig);
+        if (resp.has_value()) {
+            m_haptic = hidpp::features::HapticFeedback::parseConfig(*resp);
+            m_hapticSupported = true;
+            qCDebug(lcDevice) << "Haptic: flags=" << Qt::hex << m_haptic.flags
+                              << Qt::dec << "strength=" << m_haptic.strength;
+        }
+        emit hapticChanged();
+    }
+
     // Read scroll wheel config
     if (m_features->hasFeature(hidpp::FeatureId::HiResWheel)) {
         auto modeResp = m_features->call(m_transport.get(), m_deviceIndex,
@@ -855,6 +870,27 @@ void DeviceSession::setDPI(int value)
     m_commandProcessor->enqueue(hidpp::FeatureId::AdjustableDPI,
                             hidpp::features::AdjustableDPI::kFnSetSensorDpi,
                             params);
+}
+
+int DeviceSession::hapticLevel() const
+{
+    return hidpp::features::HapticFeedback::levelFor(m_haptic);
+}
+
+void DeviceSession::setHapticLevel(int level)
+{
+    if (!m_connected || !m_hapticSupported || !m_commandProcessor)
+        return;
+    using hidpp::features::HapticFeedback;
+    auto params = HapticFeedback::buildSetConfig(m_haptic, level);
+    qCDebug(lcDevice) << "setHapticLevel:" << level << "flags=" << Qt::hex << params[0]
+                      << Qt::dec << "strength=" << params[1];
+    m_haptic = { params[0], params[1] };
+    m_commandProcessor->enqueue(hidpp::FeatureId::HapticFeedback, HapticFeedback::kFnSetConfig, params);
+    if (m_haptic.enabled())
+        m_commandProcessor->enqueue(hidpp::FeatureId::HapticFeedback, HapticFeedback::kFnPlayEffect,
+                                    std::vector<uint8_t>{HapticFeedback::kEffectChanged});
+    emit hapticChanged();
 }
 
 // ---------------------------------------------------------------------------

@@ -10,6 +10,7 @@ target_sources(logitune-core PRIVATE
     hidpp/FeatureDispatcher.cpp
     hidpp/CommandProcessor.cpp
     hidpp/features/SmartShift.cpp
+    hidpp/features/HapticFeedback.cpp
     hidpp/features/HiResWheel.cpp
     hidpp/features/ThumbWheel.cpp
     hidpp/features/ReprogControls.cpp

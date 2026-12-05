@@ -22,12 +22,18 @@ static constexpr FeatureId kKnownFeatures[] = {
     FeatureId::HiResWheel,
     FeatureId::ThumbWheel,
     FeatureId::AdjustableDPI,
+    FeatureId::HapticFeedback,
     FeatureId::GestureV2,
 };
 
 FeatureDispatcher::FeatureDispatcher(QObject *parent)
     : QObject(parent)
 {}
+
+std::span<const FeatureId> FeatureDispatcher::knownFeatures()
+{
+    return kKnownFeatures;
+}
 
 bool FeatureDispatcher::enumerate(Transport *transport, uint8_t deviceIndex)
 {
