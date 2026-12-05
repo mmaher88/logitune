@@ -18,7 +18,9 @@ inline QCoreApplication *ensureApp() {
     static QCoreApplication *app = nullptr;
     if (!app) {
         QStandardPaths::setTestModeEnabled(true);
-        app = new QCoreApplication(argc, nullptr);
+        app = QCoreApplication::instance();
+        if (!app)
+            app = new QCoreApplication(argc, nullptr);
     }
     return app;
 }
