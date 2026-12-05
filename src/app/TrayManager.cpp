@@ -45,6 +45,11 @@ void TrayManager::show()
     m_trayIcon.show();
 }
 
+void TrayManager::setVisible(bool visible)
+{
+    m_trayIcon.setVisible(visible);
+}
+
 void TrayManager::rebuildEntries()
 {
     if (!m_deviceModel) {

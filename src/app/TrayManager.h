@@ -23,6 +23,7 @@ public:
     QAction *quitAction() { return m_quitAction; }
 
     void show();
+    void setVisible(bool visible);
 
 signals:
     void showWindowRequested();

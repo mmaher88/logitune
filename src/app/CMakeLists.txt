@@ -93,7 +93,7 @@ qt_add_executable(logitune
     main.cpp
 )
 
-target_link_libraries(logitune PRIVATE logitune-app-lib logitune-app-libplugin Qt6::Svg Qt6::DBus Qt6::Widgets)
+target_link_libraries(logitune PRIVATE logitune-app-lib logitune-app-libplugin Qt6::Svg Qt6::DBus Qt6::Widgets Qt6::Network)
 target_link_options(logitune PRIVATE -rdynamic)
 
 install(TARGETS logitune DESTINATION bin)

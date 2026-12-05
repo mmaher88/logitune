@@ -114,4 +114,23 @@ TEST_F(SettingsModelTest, DebugBuildReflectsBuildConfiguration) {
 #endif
 }
 
+TEST_F(SettingsModelTest, TrayIconShownByDefault) {
+    SettingsModel model;
+    EXPECT_TRUE(model.trayIcon());
+}
+
+TEST_F(SettingsModelTest, TrayIconChoicePersistsAndNotifies) {
+    SettingsModel model;
+    int changes = 0;
+    QObject::connect(&model, &SettingsModel::trayIconChanged, [&changes] { ++changes; });
+
+    model.setTrayIcon(false);
+    model.setTrayIcon(false);
+
+    EXPECT_FALSE(model.trayIcon());
+    EXPECT_EQ(changes, 1);
+    EXPECT_FALSE(QSettings().value("tray/visible").toBool());
+    EXPECT_FALSE(SettingsModel().trayIcon());
+}
+
 } // namespace logitune::test

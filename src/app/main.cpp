@@ -13,6 +13,8 @@
 #include <QIcon>
 #include <QTimer>
 #include <QLockFile>
+#include <QLocalServer>
+#include <QLocalSocket>
 #include <QStandardPaths>
 #include <QSystemTrayIcon>
 #include <QDBusConnection>
@@ -93,7 +95,15 @@ int main(int argc, char *argv[])
     // Single-instance guard — prevent two instances fighting over the device
     QLockFile lockFile(QStandardPaths::writableLocation(QStandardPaths::TempLocation)
                        + "/logitune.lock");
+    // Launching again asks the running instance to show its window, which is
+    // the way back to it when the top bar icon is turned off.
+    const QString instanceSocket =
+        QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation) + "/logitune.sock";
     if (!lockFile.tryLock(100)) {
+        QLocalSocket running;
+        running.connectToServer(instanceSocket);
+        if (running.waitForConnected(1000))
+            return 0;
         qCritical() << "Another instance of Logitune is already running";
         return 1;
     }
@@ -259,7 +269,20 @@ int main(int argc, char *argv[])
         }
     });
     QObject::connect(tray.quitAction(), &QAction::triggered, &app, &QApplication::quit);
-    tray.show();
+    auto *settingsModel = controller.settingsModel();
+    tray.setVisible(settingsModel->trayIcon());
+    QObject::connect(settingsModel, &logitune::SettingsModel::trayIconChanged, &tray,
+                     [&tray, settingsModel]() { tray.setVisible(settingsModel->trayIcon()); });
+
+    QLocalServer instanceServer;
+    QLocalServer::removeServer(instanceSocket);  // left by a crashed instance; we hold the lock
+    QObject::connect(&instanceServer, &QLocalServer::newConnection, &tray, [&instanceServer, &tray]() {
+        while (QLocalSocket *client = instanceServer.nextPendingConnection())
+            client->deleteLater();
+        emit tray.showWindowRequested();
+    });
+    if (!instanceServer.listen(instanceSocket))
+        qCWarning(lcApp) << "Cannot listen on" << instanceSocket << instanceServer.errorString();
 
     // QSystemTrayIcon::isVisible() returns true as soon as show() is called,
     // even when no StatusNotifier host exists to actually render the icon.
@@ -267,8 +290,9 @@ int main(int argc, char *argv[])
     // on GNOME Wayland without an AppIndicator extension. Using the wrong
     // check stranded users with no way to reach the app after --minimized
     // autostart on a session without a tray.
-    const bool trayVisible = QSystemTrayIcon::isSystemTrayAvailable();
-    if (!trayVisible) {
+    const bool trayVisible = QSystemTrayIcon::isSystemTrayAvailable() && settingsModel->trayIcon();
+    const bool background = trayVisible || !settingsModel->trayIcon();
+    if (!background) {
         // Without a tray icon (e.g. GNOME with no AppIndicator extension)
         // there is no way to re-open the window or quit from a tray menu, so
         // closing the window must terminate the process or the user gets
@@ -277,13 +301,13 @@ int main(int argc, char *argv[])
         qCInfo(lcApp) << "Tray unavailable -- closing the last window will "
                          "quit the app";
     }
-    if (startMinimized && trayVisible) {
+    if (startMinimized && background) {
         for (QObject *obj : engine.rootObjects()) {
             if (auto *window = qobject_cast<QQuickWindow*>(obj))
                 window->hide();
         }
         qCInfo(lcApp) << "Startup: minimized to tray";
-    } else if (startMinimized && !trayVisible) {
+    } else if (startMinimized && !background) {
         qCInfo(lcApp) << "Startup: --minimized requested but tray is not "
                          "visible, showing window";
     } else {
