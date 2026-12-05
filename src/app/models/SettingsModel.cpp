@@ -25,6 +25,18 @@ void SettingsModel::setLoggingEnabled(bool enabled)
     emit loggingEnabledChanged();
 }
 
+bool SettingsModel::trayIcon() const
+{
+    return QSettings().value("tray/visible", true).toBool();
+}
+
+void SettingsModel::setTrayIcon(bool visible)
+{
+    if (visible == trayIcon()) return;
+    QSettings().setValue("tray/visible", visible);
+    emit trayIconChanged();
+}
+
 QString SettingsModel::logFilePath() const
 {
     return LogManager::instance().currentLogPath();

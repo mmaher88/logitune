@@ -76,6 +76,35 @@ Item {
         // Separator
         Rectangle { width: parent.width; height: 1; color: Theme.border }
 
+        // Top bar icon toggle; off keeps Logitune running in the background
+        Row {
+            width: parent.width
+            Text {
+                text: "Top bar icon"
+                font.pixelSize: 13
+                color: Theme.text
+                width: parent.width - trayToggle.width
+                anchors.verticalCenter: parent.verticalCenter
+            }
+            LogituneToggle {
+                id: trayToggle
+                checked: SettingsModel.trayIcon
+                onToggled: function(val) { SettingsModel.trayIcon = val }
+            }
+        }
+
+        Text {
+            visible: !SettingsModel.trayIcon
+            text: "Logitune keeps running. Open it again from the app grid."
+            font.pixelSize: 11
+            color: Theme.textSecondary
+            width: parent.width
+            wrapMode: Text.WordWrap
+        }
+
+        // Separator
+        Rectangle { width: parent.width; height: 1; color: Theme.border }
+
         // Debug logging toggle
         Row {
             width: parent.width

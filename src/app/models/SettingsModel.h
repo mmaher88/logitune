@@ -12,6 +12,9 @@ class SettingsModel : public QObject {
 
     Q_PROPERTY(bool loggingEnabled READ loggingEnabled WRITE setLoggingEnabled NOTIFY loggingEnabledChanged)
     Q_PROPERTY(QString logFilePath READ logFilePath NOTIFY loggingEnabledChanged)
+    /// Show the top bar icon. Off keeps Logitune running in the background;
+    /// launching it again opens the window.
+    Q_PROPERTY(bool trayIcon READ trayIcon WRITE setTrayIcon NOTIFY trayIconChanged)
     /// True only in debug builds. Gates developer-only affordances in QML —
     /// notably the Test Exception button, which deliberately crashes the app
     /// and must never be reachable in a shipped build.
@@ -23,6 +26,8 @@ public:
     bool loggingEnabled() const;
     void setLoggingEnabled(bool enabled);
     QString logFilePath() const;
+    bool trayIcon() const;
+    void setTrayIcon(bool visible);
 
     /// Qt defines QT_NO_DEBUG for release configurations; packaging builds all
     /// use CMAKE_BUILD_TYPE=Release, so this is false in every shipped package.
@@ -42,6 +47,7 @@ public:
 
 signals:
     void loggingEnabledChanged();
+    void trayIconChanged();
 };
 
 } // namespace logitune
